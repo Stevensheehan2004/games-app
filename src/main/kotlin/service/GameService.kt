@@ -17,17 +17,62 @@ class GameService {
         return games
     }
 
+    fun findGameById(id: Int): Game? {
+        return games.find { it.id == id }
+    }
+
+    fun deleteGame(id: Int): Boolean {
+        return games.removeIf { it.id == id }
+    }
+
     fun updateGame(id: Int, updated: Game): Boolean {
         val index = games.indexOfFirst { it.id == id }
         if (index != -1) {
+            updated.id = id
             games[index] = updated
             return true
         }
         return false
     }
 
-    fun deleteGame(id: Int): Boolean {
-        return games.removeIf { it.id == id }
+    fun numberOfGames(): Int {
+        return games.size
+    }
+
+    fun numberOfGamesByGenre(genre: String): Int {
+        var count = 0
+
+        for (game in games) {
+            if (game.genre == genre) {
+                count++
+            }
+        }
+
+        return count
+    }
+
+    fun numberOfGamesByCompany(companyId: Int): Int {
+        var count = 0
+
+        for (game in games) {
+            if (game.companyId == companyId) {
+                count++
+            }
+        }
+
+        return count
+    }
+
+    fun numberOfGamesSoldOver(copies: Int): Int {
+        var count = 0
+
+        for (game in games) {
+            if (game.copiesSold > copies) {
+                count++
+            }
+        }
+
+        return count
     }
 
 }

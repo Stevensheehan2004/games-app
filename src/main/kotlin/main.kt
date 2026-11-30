@@ -3,7 +3,6 @@ import model.Game
 import service.GameService
 import utils.readNextInt
 import utils.readNextDouble
-import utils.readNextInt
 import utils.readNextLine
 
 val gameService = GameService()
