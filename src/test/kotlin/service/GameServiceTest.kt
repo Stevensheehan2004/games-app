@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions.*
 import model.Game
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Nested
 
 class GameServiceTest {
 
@@ -39,47 +40,66 @@ class GameServiceTest {
         println("Test completed")
     }
 
-    @Test
-    fun `add game to an empty service increases size correctly`() {
-        assertEquals(0, emptyGameService.getGames().size)
-        emptyGameService.addGame(game1)
-        assertEquals(1, emptyGameService.getGames().size)
+    @Nested
+    inner class AddGames {
+
+        @Test
+        fun `add game to an empty service increases size correctly`() {
+            assertEquals(0, emptyGameService.getGames().size)
+            emptyGameService.addGame(game1)
+            assertEquals(1, emptyGameService.getGames().size)
+        }
+
+        @Test
+        fun `add game to a populated service increases size correctly`() {
+            assertEquals(4, populatedGameService.getGames().size)
+            populatedGameService.addGame(game5)
+            assertEquals(5, populatedGameService.getGames().size)
+        }
+
+        @Test
+        fun `add game stores correct values`() {
+            emptyGameService.addGame(game1)
+
+            val retrievedGame = emptyGameService.getGames().first()
+            assertEquals(game1.name, retrievedGame.name)
+            assertEquals(game1.genre, retrievedGame.genre)
+            assertEquals(game1.price, retrievedGame.price)
+            assertEquals(game1.productionCost, retrievedGame.productionCost)
+            assertEquals(game1.copiesSold, retrievedGame.copiesSold)
+            assertEquals(game1.companyId, retrievedGame.companyId)
+        }
+
+        @Test
+        fun `add game assigns a generated id`() {
+            val gameWithWrongId = Game(99, "Test6", "Action", 10.0, 5000.0, 100, 1)
+            emptyGameService.addGame(gameWithWrongId)
+
+            assertEquals(0, emptyGameService.getGames()[0].id)
+        }
+
+        @Test
+        fun `ensure ids remain unique after multiple inserts`() {
+            assertEquals(0, populatedGameService.getGames()[0].id)
+            assertEquals(1, populatedGameService.getGames()[1].id)
+            assertEquals(2, populatedGameService.getGames()[2].id)
+            assertEquals(3, populatedGameService.getGames()[3].id)
+        }
     }
 
-    @Test
-    fun `add game to a populated service increases size correctly`() {
-        assertEquals(4, populatedGameService.getGames().size)
-        populatedGameService.addGame(game5)
-        assertEquals(5, populatedGameService.getGames().size)
+    @Nested
+    inner class GetGames {
+
+        @Test
+        fun `getGames returns an empty list when service is empty`() {
+            assertTrue(emptyGameService.getGames().isEmpty())
+        }
+
+        @Test
+        fun `getGames returns all games when service is populated`() {
+            val games = populatedGameService.getGames()
+            assertEquals(4, games.size)
+        }
     }
 
-    @Test
-    fun `add game stores correct values`() {
-        emptyGameService.addGame(game1)
-
-        val retrievedGame = emptyGameService.getGames().first()
-        // Note: the id is tested in other tests
-        assertEquals(game1.name, retrievedGame.name)
-        assertEquals(game1.genre, retrievedGame.genre)
-        assertEquals(game1.price, retrievedGame.price)
-        assertEquals(game1.productionCost, retrievedGame.productionCost)
-        assertEquals(game1.copiesSold, retrievedGame.copiesSold)
-        assertEquals(game1.companyId, retrievedGame.companyId)
-    }
-
-    @Test
-    fun `add game assigns a generated id`() {
-        val gameWithWrongId = Game(99, "Test6", "Action", 10.0, 5000.0, 100, 1)
-        emptyGameService.addGame(gameWithWrongId)
-
-        assertEquals(0, emptyGameService.getGames()[0].id)
-    }
-
-    @Test
-    fun `ensure ids remain unique after multiple inserts`() {
-        assertEquals(0, populatedGameService.getGames()[0].id)
-        assertEquals(1, populatedGameService.getGames()[1].id)
-        assertEquals(2, populatedGameService.getGames()[2].id)
-        assertEquals(3, populatedGameService.getGames()[3].id)
-    }
 }
