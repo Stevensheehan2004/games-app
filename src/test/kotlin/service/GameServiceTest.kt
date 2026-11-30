@@ -102,4 +102,45 @@ class GameServiceTest {
         }
     }
 
+    @Nested
+    inner class DeleteGames {
+
+        @Test
+        fun `deleting an existing game returns true`() {
+            assertTrue(populatedGameService.deleteGame(1))
+        }
+
+        @Test
+        fun `deleting a non-existent game returns false`() {
+            assertFalse(populatedGameService.deleteGame(5))
+        }
+
+        @Test
+        fun `deleting from an empty service returns false`() {
+            assertFalse(emptyGameService.deleteGame(1))
+        }
+
+        @Test
+        fun `deleting an existing game reduces the number of games by one`() {
+            val sizeBefore = populatedGameService.getGames().size
+            populatedGameService.deleteGame(3)
+            assertEquals(sizeBefore - 1, populatedGameService.getGames().size)
+        }
+
+        @Test
+        fun `deleting a game removes the correct game`() {
+            populatedGameService.deleteGame(1)
+            assertFalse(populatedGameService.getGames().any { it.id == 1 })
+        }
+
+        @Test
+        fun `deleting one game does not remove other games`() {
+            populatedGameService.deleteGame(1)
+            assertTrue(populatedGameService.getGames().any { it.id == 0 })
+            assertTrue(populatedGameService.getGames().any { it.id == 2 })
+            assertTrue(populatedGameService.getGames().any { it.id == 3 })
+        }
+
+    }
+
 }
