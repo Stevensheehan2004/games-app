@@ -20,6 +20,7 @@ class GameService {
     fun updateGame(id: Int, updated: Game): Boolean {
         val index = games.indexOfFirst { it.id == id }
         if (index != -1) {
+            updated.id = id
             games[index] = updated
             return true
         }

@@ -143,4 +143,62 @@ class GameServiceTest {
 
     }
 
+    @Nested
+    inner class UpdateGames {
+
+        @Test
+        fun `updating an existing game returns true`() {
+            val updated = Game(1, "Updated Name", "Updated Genre", 59.99, 12000.0, 999, 7)
+            assertTrue(populatedGameService.updateGame(1, updated))
+        }
+
+        @Test
+        fun `updating a non-existent game returns false`() {
+            val updated = Game(999, "Updated Name", "Updated Genre", 59.99, 12000.0, 999, 7)
+            assertFalse(populatedGameService.updateGame(999, updated))
+        }
+
+        @Test
+        fun `updating in an empty service returns false`() {
+            val updated = Game(1, "Updated Name", "Updated Genre", 59.99, 12000.0, 999, 7)
+            assertFalse(emptyGameService.updateGame(1, updated))
+        }
+
+        @Test
+        fun `updating a game changes its stored values`() {
+            val updated = Game(1, "Updated Name", "Updated Genre", 59.99, 12000.0, 999, 7)
+
+            populatedGameService.updateGame(1, updated)
+
+            val retrieved = populatedGameService.getGames()[1]
+
+            assertEquals("Updated Name", retrieved.name)
+            assertEquals("Updated Genre", retrieved.genre)
+            assertEquals(59.99, retrieved.price)
+            assertEquals(12000.0, retrieved.productionCost)
+            assertEquals(999, retrieved.copiesSold)
+            assertEquals(7, retrieved.companyId)
+        }
+
+        @Test
+        fun `updating a game does not change the number of games`() {
+            val sizeBefore = populatedGameService.getGames().size
+
+            val updated = Game(1, "Updated Name", "Updated Genre", 59.99, 12000.0, 999, 7)
+            populatedGameService.updateGame(1, updated)
+
+            assertEquals(sizeBefore, populatedGameService.getGames().size)
+        }
+
+        @Test
+        fun `updating an existing game preserves its id`() {
+            val updated = Game(99, "Updated Name", "Updated Genre", 59.99, 12000.0, 999, 7)
+
+            populatedGameService.updateGame(1, updated)
+
+            assertEquals(1, populatedGameService.getGames()[1].id)
+        }
+
+    }
+
 }
