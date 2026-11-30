@@ -1,0 +1,85 @@
+package service
+
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Assertions.*
+import model.Game
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+
+class GameServiceTest {
+
+    private lateinit var emptyGameService: GameService
+    private lateinit var populatedGameService: GameService
+    private lateinit var game1: Game
+    private lateinit var game2: Game
+    private lateinit var game3: Game
+    private lateinit var game4: Game
+    private lateinit var game5: Game
+
+    @BeforeEach
+    fun setUp() {
+        game1 = Game(0, "Test1", "Action", 10.0, 5000.0, 100, 1)
+        game2 = Game(0, "Test2", "Puzzle", 20.0, 6000.0, 200, 2)
+        game3 = Game(0, "Test3", "Racing", 30.0, 7000.0, 300, 3)
+        game4 = Game(0, "Test4", "Platformer", 40.0, 8000.0, 400, 4)
+        // For use in tests - not added to populated list in setUp
+        game5 = Game(0, "Test5", "Strategy", 50.0, 9000.0, 500, 5)
+
+        emptyGameService = GameService()
+        populatedGameService = GameService()
+
+        populatedGameService.addGame(game1)
+        populatedGameService.addGame(game2)
+        populatedGameService.addGame(game3)
+        populatedGameService.addGame(game4)
+    }
+
+    @AfterEach
+    fun tearDown() {
+        println("Test completed")
+    }
+
+    @Test
+    fun `add game to an empty service increases size correctly`() {
+        assertEquals(0, emptyGameService.getGames().size)
+        emptyGameService.addGame(game1)
+        assertEquals(1, emptyGameService.getGames().size)
+    }
+
+    @Test
+    fun `add game to a populated service increases size correctly`() {
+        assertEquals(4, populatedGameService.getGames().size)
+        populatedGameService.addGame(game5)
+        assertEquals(5, populatedGameService.getGames().size)
+    }
+
+    @Test
+    fun `add game stores correct values`() {
+        emptyGameService.addGame(game1)
+
+        val retrievedGame = emptyGameService.getGames().first()
+        // Note: the id is tested in other tests
+        assertEquals(game1.name, retrievedGame.name)
+        assertEquals(game1.genre, retrievedGame.genre)
+        assertEquals(game1.price, retrievedGame.price)
+        assertEquals(game1.productionCost, retrievedGame.productionCost)
+        assertEquals(game1.copiesSold, retrievedGame.copiesSold)
+        assertEquals(game1.companyId, retrievedGame.companyId)
+    }
+
+    @Test
+    fun `add game assigns a generated id`() {
+        val gameWithWrongId = Game(99, "Test6", "Action", 10.0, 5000.0, 100, 1)
+        emptyGameService.addGame(gameWithWrongId)
+
+        assertEquals(0, emptyGameService.getGames()[0].id)
+    }
+
+    @Test
+    fun `ensure ids remain unique after multiple inserts`() {
+        assertEquals(0, populatedGameService.getGames()[0].id)
+        assertEquals(1, populatedGameService.getGames()[1].id)
+        assertEquals(2, populatedGameService.getGames()[2].id)
+        assertEquals(3, populatedGameService.getGames()[3].id)
+    }
+}
