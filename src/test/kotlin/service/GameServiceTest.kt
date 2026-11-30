@@ -61,13 +61,13 @@ class GameServiceTest {
         fun `add game stores correct values`() {
             emptyGameService.addGame(game1)
 
-            val retrievedGame = emptyGameService.getGames().first()
-            assertEquals(game1.name, retrievedGame.name)
-            assertEquals(game1.genre, retrievedGame.genre)
-            assertEquals(game1.price, retrievedGame.price)
-            assertEquals(game1.productionCost, retrievedGame.productionCost)
-            assertEquals(game1.copiesSold, retrievedGame.copiesSold)
-            assertEquals(game1.companyId, retrievedGame.companyId)
+            val retrievedGame = emptyGameService.findGameById(0)
+            assertEquals(game1.name, retrievedGame?.name)
+            assertEquals(game1.genre, retrievedGame?.genre)
+            assertEquals(game1.price, retrievedGame?.price)
+            assertEquals(game1.productionCost, retrievedGame?.productionCost)
+            assertEquals(game1.copiesSold, retrievedGame?.copiesSold)
+            assertEquals(game1.companyId, retrievedGame?.companyId)
         }
 
         @Test
@@ -75,15 +75,16 @@ class GameServiceTest {
             val gameWithWrongId = Game(99, "Test6", "Action", 10.0, 5000.0, 100, 1)
             emptyGameService.addGame(gameWithWrongId)
 
-            assertEquals(0, emptyGameService.getGames()[0].id)
+            assertNotNull(emptyGameService.findGameById(0))
+            assertNull(emptyGameService.findGameById(99))
         }
 
         @Test
         fun `ensure ids remain unique after multiple inserts`() {
-            assertEquals(0, populatedGameService.getGames()[0].id)
-            assertEquals(1, populatedGameService.getGames()[1].id)
-            assertEquals(2, populatedGameService.getGames()[2].id)
-            assertEquals(3, populatedGameService.getGames()[3].id)
+            assertEquals(game1, populatedGameService.findGameById(0))
+            assertEquals(game2, populatedGameService.findGameById(1))
+            assertEquals(game3, populatedGameService.findGameById(2))
+            assertEquals(game4, populatedGameService.findGameById(3))
         }
     }
 
@@ -170,14 +171,14 @@ class GameServiceTest {
 
             populatedGameService.updateGame(1, updated)
 
-            val retrieved = populatedGameService.getGames()[1]
+            val retrieved = populatedGameService.findGameById(1)
 
-            assertEquals("Updated Name", retrieved.name)
-            assertEquals("Updated Genre", retrieved.genre)
-            assertEquals(59.99, retrieved.price)
-            assertEquals(12000.0, retrieved.productionCost)
-            assertEquals(999, retrieved.copiesSold)
-            assertEquals(7, retrieved.companyId)
+            assertEquals("Updated Name", retrieved?.name)
+            assertEquals("Updated Genre", retrieved?.genre)
+            assertEquals(59.99, retrieved?.price)
+            assertEquals(12000.0, retrieved?.productionCost)
+            assertEquals(999, retrieved?.copiesSold)
+            assertEquals(7, retrieved?.companyId)
         }
 
         @Test
@@ -196,9 +197,63 @@ class GameServiceTest {
 
             populatedGameService.updateGame(1, updated)
 
-            assertEquals(1, populatedGameService.getGames()[1].id)
+            assertNotNull(populatedGameService.findGameById(1))
+            assertNull(populatedGameService.findGameById(99))
         }
 
+    }
+
+    @Nested
+    inner class CountGames {
+
+        @Test
+        fun `numberOfGames returns 0 for an empty service`() {
+            assertEquals(0, emptyGameService.numberOfGames())
+        }
+
+        @Test
+        fun `numberOfGames returns the total for a populated service`() {
+            assertEquals(4, populatedGameService.numberOfGames())
+        }
+
+        @Test
+        fun `numberOfGamesByGenre counts matching games`() {
+            assertEquals(1, populatedGameService.numberOfGamesByGenre("Action"))
+            populatedGameService.addGame(Game(0, "Test6", "Action", 15.0, 3000.0, 50, 1))
+            assertEquals(2, populatedGameService.numberOfGamesByGenre("Action"))
+        }
+
+        @Test
+        fun `numberOfGamesByGenre returns 0 when no game matches`() {
+            assertEquals(0, populatedGameService.numberOfGamesByGenre("Horror"))
+        }
+
+        @Test
+        fun `numberOfGamesByCompany counts matching games`() {
+            assertEquals(1, populatedGameService.numberOfGamesByCompany(1))
+            populatedGameService.addGame(Game(0, "Test6", "Action", 15.0, 3000.0, 50, 1))
+            assertEquals(2, populatedGameService.numberOfGamesByCompany(1))
+        }
+
+        @Test
+        fun `numberOfGamesByCompany returns 0 when no game matches`() {
+            assertEquals(0, populatedGameService.numberOfGamesByCompany(99))
+        }
+
+        @Test
+        fun `numberOfGamesSoldOver counts games above the threshold`() {
+            assertEquals(2, populatedGameService.numberOfGamesSoldOver(250))
+        }
+
+        @Test
+        fun `numberOfGamesSoldOver excludes games equal to the threshold`() {
+            assertEquals(3, populatedGameService.numberOfGamesSoldOver(100))
+        }
+
+        @Test
+        fun `numberOfGamesSoldOver returns 0 for an empty service`() {
+            assertEquals(0, emptyGameService.numberOfGamesSoldOver(0))
+        }
     }
 
 }
