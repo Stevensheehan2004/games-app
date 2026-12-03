@@ -5,9 +5,11 @@ import utils.readNextInt
 import utils.readNextDouble
 import utils.readNextLine
 import persistence.XMLSerializer
+import persistence.JSONSerializer
 import java.io.File
 
-val gameService = GameService(XMLSerializer(File("games.xml")))
+//val gameService = GameService(XMLSerializer(File("games.xml")))
+val gameService = GameService(JSONSerializer(File("games.json")))
 private val logger = KotlinLogging.logger {}
 
 fun main() {
