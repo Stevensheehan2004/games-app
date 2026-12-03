@@ -24,7 +24,7 @@ fun mainMenu(): Int {
          > ----------------------------------
          > | GAME MENU                      |
          > |   1) Add a game                |
-         > |   2) List all games            |
+         > |   2) List games                |
          > |   3) Update a game             |
          > |   4) Delete a game             |
          > |   5) Save games                |
@@ -72,8 +72,54 @@ fun addGame() {
     println("Game added")
 }
 
+fun listMenu(): Int {
+    print(""" 
+         > ----------------------------------
+         > |           LIST GAMES           |
+         > ----------------------------------
+         > |   1) List all games            |
+         > |   2) List games sold over      |
+         > |   3) List games sold under     |
+         > |   4) List games by genre       |
+         > |   5) List games by company     |
+         > ----------------------------------
+         > |   0) Back                      |
+         > ----------------------------------
+         > """.trimMargin(">"))
+    return readNextInt("==>> ")
+}
+
 fun listGames() {
-    gameService.getGames().forEach { println(it) }
+    when (listMenu()) {
+        1 -> printGames("All games", gameService.getGames())
+        2 -> {
+            val copies = readNextInt("Show games sold over how many copies: ")
+            printGames("Games sold over $copies", gameService.getGamesSoldOver(copies))
+        }
+        3 -> {
+            val copies = readNextInt("Show games sold under how many copies: ")
+            printGames("Games sold under $copies", gameService.getGamesSoldUnder(copies))
+        }
+        4 -> {
+            val genre = readNextLine("Genre: ")
+            printGames("Games in genre $genre", gameService.getGamesByGenre(genre))
+        }
+        5 -> {
+            val companyId = readNextInt("Company ID: ")
+            printGames("Games from company $companyId", gameService.getGamesByCompany(companyId))
+        }
+        0 -> println("Returning to main menu")
+        else -> println("Invalid Option")
+    }
+}
+
+fun printGames(title: String, games: List<Game>) {
+    if (games.isEmpty()) {
+        println("$title: no games found")
+    } else {
+        println("$title (${games.size}):")
+        games.forEach { println(it) }
+    }
 }
 
 fun updateGame() {
