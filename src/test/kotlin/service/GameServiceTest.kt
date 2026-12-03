@@ -187,6 +187,95 @@ class GameServiceTest {
             assertFalse(result.contains(game3))
             assertFalse(result.contains(game4))
         }
+
+        @Test
+        fun `getGamesSoldUnder returns only games below the threshold`() {
+            val result = populatedGameService.getGamesSoldUnder(250)
+
+            assertEquals(2, result.size)
+            assertTrue(result.all { it.copiesSold < 250 })
+        }
+
+        @Test
+        fun `getGamesSoldUnder returns empty list when no games are stored`() {
+            val result = emptyGameService.getGamesSoldUnder(1000)
+            assertTrue(result.isEmpty())
+        }
+
+        @Test
+        fun `getGamesSoldUnder returns empty list when no games are below the threshold`() {
+            val result = populatedGameService.getGamesSoldUnder(100)
+            assertTrue(result.isEmpty())
+        }
+
+        @Test
+        fun `getGamesSoldUnder returns all games when all are below the threshold`() {
+            val result = populatedGameService.getGamesSoldUnder(1000)
+
+            assertEquals(4, result.size)
+            assertTrue(result.all { it.copiesSold < 1000 })
+        }
+
+        @Test
+        fun `getGamesSoldUnder excludes games equal to the threshold`() {
+            val result = populatedGameService.getGamesSoldUnder(300)
+
+            assertEquals(2, result.size)
+            assertTrue(result.contains(game1))
+            assertTrue(result.contains(game2))
+            assertFalse(result.contains(game3))
+            assertFalse(result.contains(game4))
+        }
+
+        @Test
+        fun `getGamesSoldOver and getGamesSoldUnder together cover every game`() {
+            val over = populatedGameService.getGamesSoldOver(250)
+            val under = populatedGameService.getGamesSoldUnder(250)
+
+            assertEquals(populatedGameService.numberOfGames(), over.size + under.size)
+        }
+
+        @Test
+        fun `getGamesByCompany handles empty list`() {
+            val result = emptyGameService.getGamesByCompany(1)
+            assertTrue(result.isEmpty())
+        }
+
+        @Test
+        fun `getGamesByCompany returns the matching game`() {
+            val result = populatedGameService.getGamesByCompany(1)
+
+            assertEquals(1, result.size)
+            assertTrue(result.contains(game1))
+        }
+
+        @Test
+        fun `getGamesByCompany returns no games when the company is not in the list`() {
+            val result = populatedGameService.getGamesByCompany(99)
+            assertTrue(result.isEmpty())
+        }
+
+        @Test
+        fun `getGamesByCompany returns all games from the same company`() {
+            populatedGameService.addGame(Game(0, "A", "Action", 10.0, 1000.0, 10, 1))
+            populatedGameService.addGame(Game(0, "B", "Puzzle", 20.0, 2000.0, 20, 1))
+
+            val result = populatedGameService.getGamesByCompany(1)
+
+            assertEquals(3, result.size)
+            assertTrue(result.all { it.companyId == 1 })
+        }
+
+        @Test
+        fun `getGamesByCompany excludes games from other companies`() {
+            val result = populatedGameService.getGamesByCompany(2)
+
+            assertEquals(1, result.size)
+            assertTrue(result.contains(game2))
+            assertFalse(result.contains(game1))
+            assertFalse(result.contains(game3))
+            assertFalse(result.contains(game4))
+        }
     }
 
     @Nested

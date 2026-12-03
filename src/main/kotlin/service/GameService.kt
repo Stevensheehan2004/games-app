@@ -99,4 +99,28 @@ class GameService {
         return result
     }
 
+    fun getGamesSoldUnder(copies: Int): List<Game> {
+        val result = ArrayList<Game>()
+
+        for (game in games) {
+            if (game.copiesSold < copies) {
+                result.add(game)
+            }
+        }
+
+        return result
+    }
+
+    fun getGamesByCompany(companyId: Int): List<Game> {
+        val result = ArrayList<Game>()
+
+        for (game in games) {
+            if (game.companyId == companyId) {
+                result.add(game)
+            }
+        }
+
+        return result
+    }
+
 }
