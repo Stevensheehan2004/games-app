@@ -6,6 +6,9 @@ import model.Game
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
+import persistence.XMLSerializer
+import persistence.JSONSerializer
+import java.io.File
 
 class GameServiceTest {
 
@@ -26,8 +29,8 @@ class GameServiceTest {
         // For use in tests - not added to populated list in setUp
         game5 = Game(0, "Test5", "Strategy", 50.0, 9000.0, 500, 5)
 
-        emptyGameService = GameService()
-        populatedGameService = GameService()
+        emptyGameService = GameService(XMLSerializer(File("games.xml")))
+        populatedGameService = GameService(XMLSerializer(File("empty-games.xml")))
 
         populatedGameService.addGame(game1)
         populatedGameService.addGame(game2)
@@ -430,5 +433,74 @@ class GameServiceTest {
             assertEquals(0, emptyGameService.numberOfGamesSoldOver(0))
         }
     }
+
+    @Nested
+    inner class PersistenceTests {
+
+        @Test
+        fun `saving and loading an empty collection in XML doesn't crash app`() {
+            val storingGames = GameService(XMLSerializer(File("games.xml")))
+            storingGames.store()
+
+            val loadedGames = GameService(XMLSerializer(File("games.xml")))
+            loadedGames.load()
+
+            assertEquals(0, storingGames.numberOfGames())
+            assertEquals(0, loadedGames.numberOfGames())
+            assertEquals(storingGames.numberOfGames(), loadedGames.numberOfGames())
+        }
+
+        @Test
+        fun `saving games to XML and then loading them doesn't lose data`() {
+            val storingGames = GameService(XMLSerializer(File("games.xml")))
+            storingGames.addGame(game1)
+            storingGames.addGame(game2)
+            storingGames.addGame(game3)
+            storingGames.store()
+
+            val loadedGames = GameService(XMLSerializer(File("games.xml")))
+            loadedGames.load()
+
+            assertEquals(3, storingGames.numberOfGames())
+            assertEquals(3, loadedGames.numberOfGames())
+            assertEquals(storingGames.numberOfGames(), loadedGames.numberOfGames())
+            assertEquals(storingGames.findGameById(0), loadedGames.findGameById(0))
+            assertEquals(storingGames.findGameById(1), loadedGames.findGameById(1))
+            assertEquals(storingGames.findGameById(2), loadedGames.findGameById(2))
+        }
+
+        @Test
+        fun `saving and loading an empty collection in JSON doesn't crash app`() {
+            val storingGames = GameService(JSONSerializer(File("games.json")))
+            storingGames.store()
+
+            val loadedGames = GameService(JSONSerializer(File("games.json")))
+            loadedGames.load()
+
+            assertEquals(0, storingGames.numberOfGames())
+            assertEquals(0, loadedGames.numberOfGames())
+            assertEquals(storingGames.numberOfGames(), loadedGames.numberOfGames())
+        }
+
+        @Test
+        fun `saving games to JSON and then loading them doesn't lose data`() {
+            val storingGames = GameService(JSONSerializer(File("games.json")))
+            storingGames.addGame(game1)
+            storingGames.addGame(game2)
+            storingGames.addGame(game3)
+            storingGames.store()
+
+            val loadedGames = GameService(JSONSerializer(File("games.json")))
+            loadedGames.load()
+
+            assertEquals(3, storingGames.numberOfGames())
+            assertEquals(3, loadedGames.numberOfGames())
+            assertEquals(storingGames.numberOfGames(), loadedGames.numberOfGames())
+            assertEquals(storingGames.findGameById(0), loadedGames.findGameById(0))
+            assertEquals(storingGames.findGameById(1), loadedGames.findGameById(1))
+            assertEquals(storingGames.findGameById(2), loadedGames.findGameById(2))
+        }
+    }
+
 
 }

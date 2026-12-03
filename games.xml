@@ -1,0 +1,29 @@
+<ArrayList>
+  <item>
+    <id>0</id>
+    <name>Test1</name>
+    <genre>Action</genre>
+    <price>10.0</price>
+    <productionCost>5000.0</productionCost>
+    <copiesSold>100</copiesSold>
+    <companyId>1</companyId>
+  </item>
+  <item>
+    <id>1</id>
+    <name>Test2</name>
+    <genre>Puzzle</genre>
+    <price>20.0</price>
+    <productionCost>6000.0</productionCost>
+    <copiesSold>200</copiesSold>
+    <companyId>2</companyId>
+  </item>
+  <item>
+    <id>2</id>
+    <name>Test3</name>
+    <genre>Racing</genre>
+    <price>30.0</price>
+    <productionCost>7000.0</productionCost>
+    <copiesSold>300</copiesSold>
+    <companyId>3</companyId>
+  </item>
+</ArrayList>

@@ -1,10 +1,12 @@
 package service
 
 import model.Game
+import persistence.Serializer
 
-class GameService {
+class GameService(serializerType: Serializer) {
 
-    private val games = ArrayList<Game>()
+    private var serializer: Serializer = serializerType
+    private var games = ArrayList<Game>()
     private var lastId = 0
     private fun getId(): Int = lastId++
 
@@ -121,6 +123,15 @@ class GameService {
         }
 
         return result
+    }
+
+    fun load() {
+        val array = serializer.read(Array<Game>::class.java)
+        games = array.toCollection(ArrayList())
+    }
+
+    fun store() {
+        serializer.write(games)
     }
 
 }
