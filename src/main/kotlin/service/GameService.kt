@@ -128,6 +128,7 @@ class GameService(serializerType: Serializer) {
     fun load() {
         val array = serializer.read(Array<Game>::class.java)
         games = array.toCollection(ArrayList())
+        lastId = (games.maxOfOrNull { it.id } ?: -1) + 1
     }
 
     fun store() {

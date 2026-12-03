@@ -502,5 +502,57 @@ class GameServiceTest {
         }
     }
 
+    @Test
+    fun `new games get unique ids after loading from XML`() {
+        val storingGames = GameService(XMLSerializer(File("games.xml")))
+        storingGames.addGame(Game(0, "A", "Action", 10.0, 1000.0, 10, 1))
+        storingGames.addGame(Game(0, "B", "Puzzle", 20.0, 2000.0, 20, 2))
+        storingGames.addGame(Game(0, "C", "Racing", 30.0, 3000.0, 30, 3))
+        storingGames.store()
+
+        val loadedGames = GameService(XMLSerializer(File("games.xml")))
+        loadedGames.load()
+        loadedGames.addGame(Game(0, "D", "Platformer", 40.0, 4000.0, 40, 4))
+
+        assertEquals(4, loadedGames.numberOfGames())
+        assertEquals(4, loadedGames.getGames().map { it.id }.distinct().size)
+        assertNotNull(loadedGames.findGameById(3))
+    }
+
+    @Test
+    fun `new games get unique ids after loading from JSON`() {
+        val storingGames = GameService(JSONSerializer(File("games.json")))
+        storingGames.addGame(Game(0, "A", "Action", 10.0, 1000.0, 10, 1))
+        storingGames.addGame(Game(0, "B", "Puzzle", 20.0, 2000.0, 20, 2))
+        storingGames.addGame(Game(0, "C", "Racing", 30.0, 3000.0, 30, 3))
+        storingGames.store()
+
+        val loadedGames = GameService(JSONSerializer(File("games.json")))
+        loadedGames.load()
+        loadedGames.addGame(Game(0, "D", "Platformer", 40.0, 4000.0, 40, 4))
+
+        assertEquals(4, loadedGames.numberOfGames())
+        assertEquals(4, loadedGames.getGames().map { it.id }.distinct().size)
+        assertNotNull(loadedGames.findGameById(3))
+    }
+
+    @Test
+    fun `loading into a populated service replaces its games and keeps ids unique`() {
+        val storingGames = GameService(XMLSerializer(File("games.xml")))
+        storingGames.addGame(Game(0, "A", "Action", 10.0, 1000.0, 10, 1))
+        storingGames.addGame(Game(0, "B", "Puzzle", 20.0, 2000.0, 20, 2))
+        storingGames.addGame(Game(0, "C", "Racing", 30.0, 3000.0, 30, 3))
+        storingGames.store()
+
+        val target = GameService(XMLSerializer(File("games.xml")))
+        target.addGame(Game(0, "Existing", "Strategy", 50.0, 9000.0, 500, 5))
+        target.load()
+
+        assertEquals(3, target.numberOfGames())
+        assertTrue(target.getGames().none { it.name == "Existing" })
+
+        target.addGame(Game(0, "D", "Platformer", 40.0, 4000.0, 40, 4))
+        assertEquals(4, target.getGames().map { it.id }.distinct().size)
+    }
 
 }

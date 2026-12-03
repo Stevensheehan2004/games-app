@@ -153,6 +153,7 @@ fun deleteGame() {
 fun save() {
     try {
         gameService.store()
+        println("Games saved")
     } catch (e: Exception) {
         System.err.println("Error writing to file: $e")
     }
@@ -161,6 +162,7 @@ fun save() {
 fun load() {
     try {
         gameService.load()
+        println("Games loaded")
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
     }
