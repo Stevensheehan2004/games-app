@@ -4,8 +4,10 @@ import service.GameService
 import utils.readNextInt
 import utils.readNextDouble
 import utils.readNextLine
+import persistence.XMLSerializer
+import java.io.File
 
-val gameService = GameService()
+val gameService = GameService(XMLSerializer(File("games.xml")))
 private val logger = KotlinLogging.logger {}
 
 fun main() {
@@ -23,6 +25,8 @@ fun mainMenu(): Int {
          > |   2) List all games            |
          > |   3) Update a game             |
          > |   4) Delete a game             |
+         > |   5) Save games                |
+         > |   6) Load games                |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -39,6 +43,8 @@ fun runMenu() {
             2 -> listGames()
             3 -> updateGame()
             4 -> deleteGame()
+            5 -> save()
+            6 -> load()
             0 -> {
                 println("Exiting App")
                 logger.info { "Games App Exiting" }
@@ -93,5 +99,21 @@ fun deleteGame() {
         println("Deleted")
     } else {
         println("Not found")
+    }
+}
+
+fun save() {
+    try {
+        gameService.store()
+    } catch (e: Exception) {
+        System.err.println("Error writing to file: $e")
+    }
+}
+
+fun load() {
+    try {
+        gameService.load()
+    } catch (e: Exception) {
+        System.err.println("Error reading from file: $e")
     }
 }
