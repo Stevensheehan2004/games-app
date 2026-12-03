@@ -75,4 +75,16 @@ class GameService {
         return count
     }
 
+    fun getGamesSoldOver(copies: Int): List<Game> {
+        val result = ArrayList<Game>()
+
+        for (game in games) {
+            if (game.copiesSold > copies) {
+                result.add(game)
+            }
+        }
+
+        return result
+    }
+
 }

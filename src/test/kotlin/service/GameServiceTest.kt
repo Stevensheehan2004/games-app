@@ -101,6 +101,46 @@ class GameServiceTest {
             val games = populatedGameService.getGames()
             assertEquals(4, games.size)
         }
+
+        @Test
+        fun `getGamesSoldOver returns only games above the threshold`() {
+            val result = populatedGameService.getGamesSoldOver(250)
+
+            assertEquals(2, result.size)
+            assertTrue(result.all { it.copiesSold > 250 })
+        }
+
+        @Test
+        fun `getGamesSoldOver returns empty list when no games are stored`() {
+            val result = emptyGameService.getGamesSoldOver(0)
+            assertTrue(result.isEmpty())
+        }
+
+        @Test
+        fun `getGamesSoldOver returns empty list when no games exceed the threshold`() {
+            val result = populatedGameService.getGamesSoldOver(400)
+            assertTrue(result.isEmpty())
+        }
+
+        @Test
+        fun `getGamesSoldOver returns all games when all exceed the threshold`() {
+            val result = populatedGameService.getGamesSoldOver(0)
+
+            assertEquals(4, result.size)
+            assertTrue(result.all { it.copiesSold > 0 })
+        }
+
+        @Test
+        fun `getGamesSoldOver excludes games equal to the threshold`() {
+            val result = populatedGameService.getGamesSoldOver(100)
+
+            assertEquals(3, result.size)
+
+            assertFalse(result.contains(game1))
+            assertTrue(result.contains(game2))
+            assertTrue(result.contains(game3))
+            assertTrue(result.contains(game4))
+        }
     }
 
     @Nested
