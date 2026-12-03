@@ -141,6 +141,52 @@ class GameServiceTest {
             assertTrue(result.contains(game3))
             assertTrue(result.contains(game4))
         }
+
+        @Test
+        fun `getGamesByGenre handles empty list`() {
+            val result = emptyGameService.getGamesByGenre("Action")
+            assertTrue(result.isEmpty())
+        }
+
+        @Test
+        fun `getGamesByGenre returns all matching games when all match`() {
+            emptyGameService.addGame(Game(0, "A", "Action", 10.0, 1000.0, 10, 1))
+            emptyGameService.addGame(Game(0, "B", "Action", 20.0, 2000.0, 20, 1))
+            emptyGameService.addGame(Game(0, "C", "Action", 30.0, 3000.0, 30, 1))
+
+            assertEquals(3, emptyGameService.numberOfGames())
+            val result = emptyGameService.getGamesByGenre("Action")
+
+            assertEquals(3, result.size)
+            assertTrue(result.all { it.genre == "Action" })
+        }
+
+        @Test
+        fun `getGamesByGenre returns no games when the genre is not in the list`() {
+            val result = populatedGameService.getGamesByGenre("Invalid Genre")
+            assertTrue(result.isEmpty())
+        }
+
+        @Test
+        fun `getGamesByGenre returns matching genres regardless of case`() {
+            val result = populatedGameService.getGamesByGenre("puzzle")
+
+            assertEquals(1, result.size)
+            assertTrue(result.all { it.genre == "Puzzle" })
+        }
+
+        @Test
+        fun `getGamesByGenre excludes games whose genres do not match`() {
+            assertEquals(4, populatedGameService.numberOfGames())
+
+            val result = populatedGameService.getGamesByGenre("Action")
+            assertEquals(1, result.size)
+
+            assertTrue(result.contains(game1))
+            assertFalse(result.contains(game2))
+            assertFalse(result.contains(game3))
+            assertFalse(result.contains(game4))
+        }
     }
 
     @Nested

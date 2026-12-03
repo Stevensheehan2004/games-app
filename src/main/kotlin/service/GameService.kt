@@ -87,4 +87,16 @@ class GameService {
         return result
     }
 
+    fun getGamesByGenre(genre: String): List<Game> {
+        val result = ArrayList<Game>()
+
+        for (game in games) {
+            if (game.genre.equals(genre, ignoreCase = true)) {
+                result.add(game)
+            }
+        }
+
+        return result
+    }
+
 }
