@@ -23,6 +23,14 @@ class GameService(serializerType: Serializer) {
         return games.find { it.id == id }
     }
 
+    fun searchGamesByContent(searchString: String): List<Game> =
+        games.stream()
+            .filter {
+                it.name.contains(searchString, ignoreCase = true) ||
+                        it.genre.contains(searchString, ignoreCase = true)
+            }
+            .toList()
+
     fun deleteGame(id: Int): Boolean {
         return games.removeIf { it.id == id }
     }

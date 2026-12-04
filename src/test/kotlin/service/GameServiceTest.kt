@@ -555,4 +555,63 @@ class GameServiceTest {
         assertEquals(4, target.getGames().map { it.id }.distinct().size)
     }
 
+    @Nested
+    inner class SearchMethods {
+
+        @Test
+        fun `searchGamesByContent finds a game by name`() {
+            val result = populatedGameService.searchGamesByContent("Test2")
+
+            assertEquals(1, result.size)
+            assertTrue(result.contains(game2))
+        }
+
+        @Test
+        fun `searchGamesByContent finds a game by genre`() {
+            val result = populatedGameService.searchGamesByContent("Racing")
+
+            assertEquals(1, result.size)
+            assertTrue(result.contains(game3))
+        }
+
+        @Test
+        fun `searchGamesByContent finds partial matches`() {
+            val result = populatedGameService.searchGamesByContent("ac")
+
+            assertEquals(2, result.size)
+            assertTrue(result.contains(game1))
+            assertTrue(result.contains(game3))
+        }
+
+        @Test
+        fun `searchGamesByContent ignores case`() {
+            val result = populatedGameService.searchGamesByContent("puzzle")
+
+            assertEquals(1, result.size)
+            assertTrue(result.contains(game2))
+        }
+
+        @Test
+        fun `searchGamesByContent matches on name or genre`() {
+            populatedGameService.addGame(Game(0, "Racing Legends", "Sports", 15.0, 3000.0, 50, 6))
+
+            val result = populatedGameService.searchGamesByContent("Racing")
+
+            assertEquals(2, result.size)
+            assertTrue(result.contains(game3))
+        }
+
+        @Test
+        fun `searchGamesByContent returns empty list when nothing matches`() {
+            val result = populatedGameService.searchGamesByContent("Horror")
+            assertTrue(result.isEmpty())
+        }
+
+        @Test
+        fun `searchGamesByContent returns empty list for an empty service`() {
+            val result = emptyGameService.searchGamesByContent("Test")
+            assertTrue(result.isEmpty())
+        }
+    }
+
 }

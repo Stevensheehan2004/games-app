@@ -29,6 +29,7 @@ fun mainMenu(): Int {
          > |   4) Delete a game             |
          > |   5) Save games                |
          > |   6) Load games                |
+         > |   7) Search games              |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -47,6 +48,7 @@ fun runMenu() {
             4 -> deleteGame()
             5 -> save()
             6 -> load()
+            7 -> searchGames()
             0 -> {
                 println("Goodbye!")
                 logger.info { "Games App Exiting" }
@@ -147,6 +149,17 @@ fun deleteGame() {
         println("Deleted")
     } else {
         println("Not found")
+    }
+}
+
+fun searchGames() {
+    val searchText = readNextLine("Search text: ")
+    val results = gameService.searchGamesByContent(searchText)
+
+    if (results.isEmpty()) {
+        println("No games found")
+    } else {
+        results.forEach { println(it) }
     }
 }
 
