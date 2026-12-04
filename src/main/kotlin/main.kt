@@ -12,9 +12,12 @@ import utils.readValidRating
 import utils.readValidYear
 import utils.validGenres
 import java.io.File
+import model.Company
+import service.CompanyService
 
 //val gameService = GameService(XMLSerializer(File("games.xml")))
 val gameService = GameService(JSONSerializer(File("games.json")))
+val companyService = CompanyService()
 private val logger = KotlinLogging.logger {}
 
 fun main() {
@@ -36,6 +39,10 @@ fun mainMenu(): Int {
          > |   6) Load games                |
          > |   7) Search games              |
          > ----------------------------------
+         > | COMPANY MENU                   |
+         > |   8) Add a company             |
+         > |   9) List companies            |
+         > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
          > """.trimMargin(">"))
@@ -54,6 +61,8 @@ fun runMenu() {
             5 -> save()
             6 -> load()
             7 -> searchGames()
+            8 -> addCompany()
+            9 -> listCompanies()
             0 -> {
                 println("Goodbye!")
                 logger.info { "Games App Exiting" }
@@ -171,6 +180,27 @@ fun searchGames() {
         println("No games found")
     } else {
         results.forEach { println(it) }
+    }
+}
+
+fun addCompany() {
+    val name = readNextLine("Company name: ")
+    val yearFounded = readNextInt("Year founded: ")
+    val expectedMargin = readNonNegativeDouble("Expected margin (%): ")
+
+    companyService.addCompany(Company(0, name, yearFounded, expectedMargin))
+
+    println("Company added")
+}
+
+fun listCompanies() {
+    val companies = companyService.getCompanies()
+
+    if (companies.isEmpty()) {
+        println("No companies found")
+    } else {
+        println("Companies (${companies.size}):")
+        companies.forEach { println(it) }
     }
 }
 
