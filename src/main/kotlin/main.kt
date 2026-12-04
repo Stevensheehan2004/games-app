@@ -1,11 +1,16 @@
 import io.github.oshai.kotlinlogging.KotlinLogging
 import model.Game
+import persistence.JSONSerializer
 import service.GameService
 import utils.readNextInt
-import utils.readNextDouble
 import utils.readNextLine
-import persistence.XMLSerializer
-import persistence.JSONSerializer
+import utils.readNonNegativeDouble
+import utils.readNonNegativeInt
+import utils.readValidAgeRating
+import utils.readValidGenre
+import utils.readValidRating
+import utils.readValidYear
+import utils.validGenres
 import java.io.File
 
 //val gameService = GameService(XMLSerializer(File("games.xml")))
@@ -61,14 +66,17 @@ fun runMenu() {
 
 fun addGame() {
     val name = readNextLine("Name: ")
-    val genre = readNextLine("Genre: ")
-    val price = readNextDouble("Price: ")
-    val productionCost = readNextDouble("Production Cost: ")
-    val copiesSold = readNextInt("Copies Sold: ")
-    val companyId = readNextInt("Company ID: ")
+    val genre = readValidGenre("Genre (${validGenres.joinToString(", ")}): ")
+    val price = readNonNegativeDouble("Price: ")
+    val productionCost = readNonNegativeDouble("Production Cost: ")
+    val copiesSold = readNonNegativeInt("Copies Sold: ")
+    val companyId = readNonNegativeInt("Company ID: ")
+    val rating = readValidRating("Rating (0-10): ")
+    val ageRating = readValidAgeRating("Age rating (E/T/M): ")
+    val releaseYear = readValidYear("Release year: ")
 
     gameService.addGame(
-        Game(0, name, genre, price, productionCost, copiesSold, companyId)
+        Game(0, name, genre, price, productionCost, copiesSold, companyId, rating, ageRating, releaseYear)
     )
 
     println("Game added")
@@ -127,13 +135,16 @@ fun printGames(title: String, games: List<Game>) {
 fun updateGame() {
     val id = readNextInt("Enter ID to update: ")
     val name = readNextLine("Name: ")
-    val genre = readNextLine("Genre: ")
-    val price = readNextDouble("Price: ")
-    val productionCost = readNextDouble("Production Cost: ")
-    val copiesSold = readNextInt("Copies Sold: ")
-    val companyId = readNextInt("Company ID: ")
+    val genre = readValidGenre("Genre (${validGenres.joinToString(", ")}): ")
+    val price = readNonNegativeDouble("Price: ")
+    val productionCost = readNonNegativeDouble("Production Cost: ")
+    val copiesSold = readNonNegativeInt("Copies Sold: ")
+    val companyId = readNonNegativeInt("Company ID: ")
+    val rating = readValidRating("Rating (0-10): ")
+    val ageRating = readValidAgeRating("Age rating (E/T/M): ")
+    val releaseYear = readValidYear("Release year: ")
 
-    val updated = Game(id, name, genre, price, productionCost, copiesSold, companyId)
+    val updated = Game(id, name, genre, price, productionCost, copiesSold, companyId, rating, ageRating, releaseYear)
 
     if (gameService.updateGame(id, updated)) {
         println("Updated")
