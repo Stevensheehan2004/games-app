@@ -47,6 +47,7 @@ fun mainMenu(): Int {
          > |   10) Search companies         |
          > |   11) Company report           |
          > |   12) Add game to a company    |
+         > |   13) View company games       |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -71,6 +72,7 @@ fun runMenu() {
             10 -> searchCompanies()
             11 -> companyReport()
             12 -> addGameToCompany()
+            13 -> viewCompanyGames()
             0 -> {
                 println("Goodbye!")
                 logger.info { "Games App Exiting" }
@@ -285,5 +287,23 @@ fun addGameToCompany() {
         println("${game.name} added to ${company.name}")
     } else {
         println("${game.name} is already part of ${company.name}")
+    }
+}
+
+fun viewCompanyGames() {
+    val companyName = readNextLine("Company name: ")
+    val company = companyService.findCompanyByName(companyName)
+    if (company == null) {
+        println("Company not found")
+        return
+    }
+
+    val games = gameCompanyService.getGameIdsForCompany(company.id)
+        .mapNotNull { gameService.findGameById(it) }
+
+    if (games.isEmpty()) {
+        println("${company.name} has no games")
+    } else {
+        printGames("Games for ${company.name}", games)
     }
 }

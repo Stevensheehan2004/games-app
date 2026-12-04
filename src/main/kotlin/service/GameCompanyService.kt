@@ -20,4 +20,7 @@ class GameCompanyService {
     fun getGameCompanies(): List<GameCompany> {
         return gameCompanies
     }
+
+    fun getGameIdsForCompany(companyId: Int): List<Int> =
+        gameCompanies.filter { it.companyId == companyId }.map { it.gameId }
 }
