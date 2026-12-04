@@ -1,26 +1,28 @@
 package service
 
 import model.GameCompany
+import persistence.Serializer
 
-class GameCompanyService {
+class GameCompanyService(private val serializer: Serializer) {
 
-    private val gameCompanies = ArrayList<GameCompany>()
+    private var gameCompanies = ArrayList<GameCompany>()
 
     fun addGameToCompany(gameId: Int, companyId: Int): Boolean {
-        val alreadyExists = gameCompanies.any { it.gameId == gameId && it.companyId == companyId }
-
-        if (alreadyExists) {
-            return false
-        }
-
-        gameCompanies.add(GameCompany(gameId, companyId))
-        return true
+        if (gameCompanies.any { it.gameId == gameId && it.companyId == companyId }) return false
+        return gameCompanies.add(GameCompany(gameId, companyId))
     }
 
-    fun getGameCompanies(): List<GameCompany> {
-        return gameCompanies
-    }
+    fun getGameCompanies(): List<GameCompany> = gameCompanies
 
     fun getGameIdsForCompany(companyId: Int): List<Int> =
         gameCompanies.filter { it.companyId == companyId }.map { it.gameId }
+
+    fun load() {
+        val array = serializer.read(Array<GameCompany>::class.java)
+        gameCompanies = array.toCollection(ArrayList())
+    }
+
+    fun store() {
+        serializer.write(gameCompanies)
+    }
 }

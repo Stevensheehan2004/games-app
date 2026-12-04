@@ -4,6 +4,8 @@ import model.GameCompany
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import persistence.JSONSerializer
+import java.io.File
 
 class GameCompanyServiceTest {
 
@@ -11,7 +13,7 @@ class GameCompanyServiceTest {
 
     @BeforeEach
     fun setUp() {
-        gameCompanyService = GameCompanyService()
+        gameCompanyService = GameCompanyService(JSONSerializer(File("test-game-companies.json")))
     }
 
     @Test
@@ -125,5 +127,49 @@ class GameCompanyServiceTest {
         gameCompanyService.addGameToCompany(0, 1)
 
         assertEquals(listOf(0), gameCompanyService.getGameIdsForCompany(1))
+    }
+
+    @Test
+    fun `saving and loading an empty collection in JSON doesn't crash app`() {
+        val storing = GameCompanyService(JSONSerializer(File("test-game-companies.json")))
+        storing.store()
+
+        val loaded = GameCompanyService(JSONSerializer(File("test-game-companies.json")))
+        loaded.load()
+
+        assertEquals(0, loaded.getGameCompanies().size)
+    }
+
+    @Test
+    fun `saving links to JSON and then loading them doesn't lose data`() {
+        val storing = GameCompanyService(JSONSerializer(File("test-game-companies.json")))
+        storing.addGameToCompany(0, 1)
+        storing.addGameToCompany(1, 1)
+        storing.addGameToCompany(0, 2)
+        storing.store()
+
+        val loaded = GameCompanyService(JSONSerializer(File("test-game-companies.json")))
+        loaded.load()
+
+        assertEquals(3, loaded.getGameCompanies().size)
+        assertTrue(loaded.getGameCompanies().contains(GameCompany(0, 1)))
+        assertTrue(loaded.getGameCompanies().contains(GameCompany(1, 1)))
+        assertTrue(loaded.getGameCompanies().contains(GameCompany(0, 2)))
+    }
+
+    @Test
+    fun `relationships still work after loading`() {
+        val storing = GameCompanyService(JSONSerializer(File("test-game-companies.json")))
+        storing.addGameToCompany(0, 1)
+        storing.addGameToCompany(1, 1)
+        storing.addGameToCompany(0, 2)
+        storing.store()
+
+        val loaded = GameCompanyService(JSONSerializer(File("test-game-companies.json")))
+        loaded.load()
+
+        assertEquals(listOf(0, 1), loaded.getGameIdsForCompany(1))
+        assertEquals(listOf(0), loaded.getGameIdsForCompany(2))
+        assertFalse(loaded.addGameToCompany(0, 1))
     }
 }

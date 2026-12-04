@@ -16,10 +16,9 @@ import model.Company
 import service.CompanyService
 import service.GameCompanyService
 
-//val gameService = GameService(XMLSerializer(File("games.xml")))
 val gameService = GameService(JSONSerializer(File("games.json")))
-val companyService = CompanyService()
-val gameCompanyService = GameCompanyService()
+val companyService = CompanyService(JSONSerializer(File("companies.json")))
+val gameCompanyService = GameCompanyService(JSONSerializer(File("game-companies.json")))
 private val logger = KotlinLogging.logger {}
 
 fun main() {
@@ -37,8 +36,8 @@ fun mainMenu(): Int {
          > |   2) List games                |
          > |   3) Update a game             |
          > |   4) Delete a game             |
-         > |   5) Save games                |
-         > |   6) Load games                |
+         > |   5) Save all data             |
+         > |   6) Load all data             |
          > |   7) Search games              |
          > ----------------------------------
          > | COMPANY MENU                   |
@@ -210,7 +209,9 @@ fun listCompanies() {
 fun save() {
     try {
         gameService.store()
-        println("Games saved")
+        companyService.store()
+        gameCompanyService.store()
+        println("Games, companies and links saved")
     } catch (e: Exception) {
         System.err.println("Error writing to file: $e")
     }
@@ -219,7 +220,9 @@ fun save() {
 fun load() {
     try {
         gameService.load()
-        println("Games loaded")
+        companyService.load()
+        gameCompanyService.load()
+        println("Games, companies and links loaded")
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
     }

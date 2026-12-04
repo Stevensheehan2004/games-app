@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.Nested
+import persistence.JSONSerializer
+import java.io.File
 
 class CompanyServiceTest {
 
@@ -13,8 +15,8 @@ class CompanyServiceTest {
 
     @BeforeEach
     fun setUp() {
-        emptyCompanyService = CompanyService()
-        populatedCompanyService = CompanyService()
+        emptyCompanyService = CompanyService(JSONSerializer(File("test-companies.json")))
+        populatedCompanyService = CompanyService(JSONSerializer(File("test-populated-companies.json")))
 
         populatedCompanyService.addCompany(Company(0, "Supergiant", 2009, 20.0))
         populatedCompanyService.addCompany(Company(0, "Maddy Makes Games", 2017, 15.0))
@@ -121,6 +123,68 @@ class CompanyServiceTest {
         fun `highest and lowest margin return null for an empty service`() {
             assertNull(emptyCompanyService.companyWithHighestMargin())
             assertNull(emptyCompanyService.companyWithLowestMargin())
+        }
+    }
+
+    @Nested
+    inner class PersistenceTests {
+
+        @Test
+        fun `saving and loading an empty collection in JSON doesn't crash app`() {
+            val storing = CompanyService(JSONSerializer(File("test-companies.json")))
+            storing.store()
+
+            val loaded = CompanyService(JSONSerializer(File("test-companies.json")))
+            loaded.load()
+
+            assertEquals(0, storing.numberOfCompanies())
+            assertEquals(0, loaded.numberOfCompanies())
+        }
+
+        @Test
+        fun `saving companies to JSON and then loading them doesn't lose data`() {
+            val storing = CompanyService(JSONSerializer(File("test-companies.json")))
+            storing.addCompany(Company(0, "Supergiant", 2009, 20.0))
+            storing.addCompany(Company(0, "Nintendo", 1889, 30.0))
+            storing.store()
+
+            val loaded = CompanyService(JSONSerializer(File("test-companies.json")))
+            loaded.load()
+
+            assertEquals(2, loaded.numberOfCompanies())
+            assertEquals(storing.findCompanyById(0), loaded.findCompanyById(0))
+            assertEquals(storing.findCompanyById(1), loaded.findCompanyById(1))
+        }
+
+        @Test
+        fun `new companies get unique ids after loading`() {
+            val storing = CompanyService(JSONSerializer(File("test-companies.json")))
+            storing.addCompany(Company(0, "A", 2000, 10.0))
+            storing.addCompany(Company(0, "B", 2001, 11.0))
+            storing.store()
+
+            val loaded = CompanyService(JSONSerializer(File("test-companies.json")))
+            loaded.load()
+            loaded.addCompany(Company(0, "C", 2002, 12.0))
+
+            assertEquals(3, loaded.numberOfCompanies())
+            assertEquals(3, loaded.getCompanies().map { it.id }.distinct().size)
+            assertNotNull(loaded.findCompanyById(2))
+        }
+
+        @Test
+        fun `loading into a populated service replaces its companies`() {
+            val storing = CompanyService(JSONSerializer(File("test-companies.json")))
+            storing.addCompany(Company(0, "A", 2000, 10.0))
+            storing.addCompany(Company(0, "B", 2001, 11.0))
+            storing.store()
+
+            val target = CompanyService(JSONSerializer(File("test-companies.json")))
+            target.addCompany(Company(0, "Existing", 1990, 5.0))
+            target.load()
+
+            assertEquals(2, target.numberOfCompanies())
+            assertTrue(target.getCompanies().none { it.name == "Existing" })
         }
     }
 }

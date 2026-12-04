@@ -26,11 +26,10 @@ class GameServiceTest {
         game2 = Game(0, "Test2", "Puzzle", 20.0, 6000.0, 200)
         game3 = Game(0, "Test3", "Racing", 30.0, 7000.0, 300)
         game4 = Game(0, "Test4", "Platformer", 40.0, 8000.0, 400)
-        // For use in tests - not added to populated list in setUp
         game5 = Game(0, "Test5", "Strategy", 50.0, 9000.0, 500)
 
-        emptyGameService = GameService(XMLSerializer(File("test-games.xml")))
-        populatedGameService = GameService(XMLSerializer(File("empty-games.xml")))
+        emptyGameService = GameService(JSONSerializer(File("test-games.json")))
+        populatedGameService = GameService(JSONSerializer(File("test-populated-games.json")))
 
         populatedGameService.addGame(game1)
         populatedGameService.addGame(game2)
@@ -479,13 +478,13 @@ class GameServiceTest {
 
         @Test
         fun `loading into a populated service replaces its games and keeps ids unique`() {
-            val storingGames = GameService(XMLSerializer(File("test-games.xml")))
+            val storingGames = GameService(JSONSerializer(File("test-games.json")))
             storingGames.addGame(Game(0, "A", "Action", 10.0, 1000.0, 10))
             storingGames.addGame(Game(0, "B", "Puzzle", 20.0, 2000.0, 20))
             storingGames.addGame(Game(0, "C", "Racing", 30.0, 3000.0, 30))
             storingGames.store()
 
-            val target = GameService(XMLSerializer(File("test-games.xml")))
+            val target = GameService(JSONSerializer(File("test-games.json")))
             target.addGame(Game(0, "Existing", "Strategy", 50.0, 9000.0, 500))
             target.load()
 
