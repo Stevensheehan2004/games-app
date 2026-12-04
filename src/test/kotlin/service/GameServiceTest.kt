@@ -554,4 +554,43 @@ class GameServiceTest {
             assertTrue(result.isEmpty())
         }
     }
+
+    @Nested
+    inner class ProfitMethods {
+
+        @Test
+        fun `getRevenue multiplies price by copies sold`() {
+            val gta = Game(0, "GTA", "Action", 70.0, 40000000.0, 90000)
+
+            assertEquals(6300000.0, emptyGameService.getRevenue(gta), 0.001)
+        }
+
+        @Test
+        fun `getRevenue is zero when no copies are sold`() {
+            val unsold = Game(0, "Unsold", "Puzzle", 20.0, 1000.0, 0)
+
+            assertEquals(0.0, emptyGameService.getRevenue(unsold), 0.001)
+        }
+
+        @Test
+        fun `getNetProfit is negative when production cost exceeds revenue`() {
+            val gta = Game(0, "GTA", "Action", 70.0, 40000000.0, 90000)
+
+            assertEquals(-33700000.0, emptyGameService.getNetProfit(gta), 0.001)
+        }
+
+        @Test
+        fun `getNetProfit is positive when revenue exceeds production cost`() {
+            val hit = Game(0, "Hit", "Action", 50.0, 1000000.0, 100000)
+
+            assertEquals(4000000.0, emptyGameService.getNetProfit(hit), 0.001)
+        }
+
+        @Test
+        fun `getNetProfit is zero when revenue equals production cost`() {
+            val breakEven = Game(0, "Break Even", "Racing", 10.0, 1000.0, 100)
+
+            assertEquals(0.0, emptyGameService.getNetProfit(breakEven), 0.001)
+        }
+    }
 }
