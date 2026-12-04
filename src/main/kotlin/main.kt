@@ -48,6 +48,9 @@ fun mainMenu(): Int {
          > |   12) Add game to a company    |
          > |   13) View company games       |
          > ----------------------------------
+         > | FINANCIAL MENU                 |
+         > |   14) Game profit report       |
+         > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
          > """.trimMargin(">"))
@@ -72,6 +75,7 @@ fun runMenu() {
             11 -> companyReport()
             12 -> addGameToCompany()
             13 -> viewCompanyGames()
+            14 -> gameProfitReport()
             0 -> {
                 println("Goodbye!")
                 logger.info { "Games App Exiting" }
@@ -309,4 +313,38 @@ fun viewCompanyGames() {
     } else {
         printGames("Games for ${company.name}", games)
     }
+}
+
+fun gameProfitReport() {
+    val gameName = readNextLine("Game name: ")
+    val matches = gameService.findGamesByName(gameName)
+
+    val game = when {
+        matches.isEmpty() -> {
+            println("Game not found")
+            return
+        }
+        matches.size == 1 -> matches[0]
+        else -> {
+            println("More than one game has that name:")
+            matches.forEach { println(it) }
+            val id = readNextInt("Enter the ID of the game: ")
+            matches.find { it.id == id } ?: run {
+                println("Not one of the listed games")
+                return
+            }
+        }
+    }
+
+    println("-------------------------------------")
+    println("GAME PROFIT REPORT")
+    println("-------------------------------------")
+    println("Game:              ${game.name}")
+    println("Price:             EUR ${"%,.2f".format(game.price)}")
+    println("Copies Sold:       ${"%,d".format(game.copiesSold)}")
+    println("Revenue:           EUR ${"%,.2f".format(gameService.getRevenue(game))}")
+    println("Production Cost:   EUR ${"%,.2f".format(game.productionCost)}")
+    println("-------------------------------------")
+    println("Net Profit:        EUR ${"%,.2f".format(gameService.getNetProfit(game))}")
+    println("-------------------------------------")
 }

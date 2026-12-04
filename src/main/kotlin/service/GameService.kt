@@ -72,4 +72,9 @@ class GameService(serializerType: Serializer) {
 
     fun findGamesByName(name: String): List<Game> =
         games.filter { it.name.equals(name.trim(), ignoreCase = true) }
+
+    fun getRevenue(game: Game): Double = game.price * game.copiesSold
+
+    fun getNetProfit(game: Game): Double = getRevenue(game) - game.productionCost
 }
+
