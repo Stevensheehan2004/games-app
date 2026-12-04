@@ -49,3 +49,12 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### Games app data files ###
+/games.json
+/companies.json
+/game-companies.json
+/games.xml
+/empty-games.xml
+/test-*.json
+/test-*.xml

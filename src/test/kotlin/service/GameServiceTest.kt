@@ -1,13 +1,13 @@
 package service
 
-import org.junit.jupiter.api.Test
-import org.junit.jupiter.api.Assertions.*
 import model.Game
 import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Nested
-import persistence.XMLSerializer
+import org.junit.jupiter.api.Test
 import persistence.JSONSerializer
+import persistence.XMLSerializer
 import java.io.File
 
 class GameServiceTest {
@@ -22,15 +22,14 @@ class GameServiceTest {
 
     @BeforeEach
     fun setUp() {
-        game1 = Game(0, "Test1", "Action", 10.0, 5000.0, 100, 1)
-        game2 = Game(0, "Test2", "Puzzle", 20.0, 6000.0, 200, 2)
-        game3 = Game(0, "Test3", "Racing", 30.0, 7000.0, 300, 3)
-        game4 = Game(0, "Test4", "Platformer", 40.0, 8000.0, 400, 4)
-        // For use in tests - not added to populated list in setUp
-        game5 = Game(0, "Test5", "Strategy", 50.0, 9000.0, 500, 5)
+        game1 = Game(0, "Test1", "Action", 10.0, 5000.0, 100)
+        game2 = Game(0, "Test2", "Puzzle", 20.0, 6000.0, 200)
+        game3 = Game(0, "Test3", "Racing", 30.0, 7000.0, 300)
+        game4 = Game(0, "Test4", "Platformer", 40.0, 8000.0, 400)
+        game5 = Game(0, "Test5", "Strategy", 50.0, 9000.0, 500)
 
-        emptyGameService = GameService(XMLSerializer(File("games.xml")))
-        populatedGameService = GameService(XMLSerializer(File("empty-games.xml")))
+        emptyGameService = GameService(JSONSerializer(File("test-games.json")))
+        populatedGameService = GameService(JSONSerializer(File("test-populated-games.json")))
 
         populatedGameService.addGame(game1)
         populatedGameService.addGame(game2)
@@ -70,12 +69,11 @@ class GameServiceTest {
             assertEquals(game1.price, retrievedGame?.price)
             assertEquals(game1.productionCost, retrievedGame?.productionCost)
             assertEquals(game1.copiesSold, retrievedGame?.copiesSold)
-            assertEquals(game1.companyId, retrievedGame?.companyId)
         }
 
         @Test
         fun `add game assigns a generated id`() {
-            val gameWithWrongId = Game(99, "Test6", "Action", 10.0, 5000.0, 100, 1)
+            val gameWithWrongId = Game(99, "Test6", "Action", 10.0, 5000.0, 100)
             emptyGameService.addGame(gameWithWrongId)
 
             assertNotNull(emptyGameService.findGameById(0))
@@ -153,9 +151,9 @@ class GameServiceTest {
 
         @Test
         fun `getGamesByGenre returns all matching games when all match`() {
-            emptyGameService.addGame(Game(0, "A", "Action", 10.0, 1000.0, 10, 1))
-            emptyGameService.addGame(Game(0, "B", "Action", 20.0, 2000.0, 20, 1))
-            emptyGameService.addGame(Game(0, "C", "Action", 30.0, 3000.0, 30, 1))
+            emptyGameService.addGame(Game(0, "A", "Action", 10.0, 1000.0, 10))
+            emptyGameService.addGame(Game(0, "B", "Action", 20.0, 2000.0, 20))
+            emptyGameService.addGame(Game(0, "C", "Action", 30.0, 3000.0, 30))
 
             assertEquals(3, emptyGameService.numberOfGames())
             val result = emptyGameService.getGamesByGenre("Action")
@@ -237,48 +235,6 @@ class GameServiceTest {
 
             assertEquals(populatedGameService.numberOfGames(), over.size + under.size)
         }
-
-        @Test
-        fun `getGamesByCompany handles empty list`() {
-            val result = emptyGameService.getGamesByCompany(1)
-            assertTrue(result.isEmpty())
-        }
-
-        @Test
-        fun `getGamesByCompany returns the matching game`() {
-            val result = populatedGameService.getGamesByCompany(1)
-
-            assertEquals(1, result.size)
-            assertTrue(result.contains(game1))
-        }
-
-        @Test
-        fun `getGamesByCompany returns no games when the company is not in the list`() {
-            val result = populatedGameService.getGamesByCompany(99)
-            assertTrue(result.isEmpty())
-        }
-
-        @Test
-        fun `getGamesByCompany returns all games from the same company`() {
-            populatedGameService.addGame(Game(0, "A", "Action", 10.0, 1000.0, 10, 1))
-            populatedGameService.addGame(Game(0, "B", "Puzzle", 20.0, 2000.0, 20, 1))
-
-            val result = populatedGameService.getGamesByCompany(1)
-
-            assertEquals(3, result.size)
-            assertTrue(result.all { it.companyId == 1 })
-        }
-
-        @Test
-        fun `getGamesByCompany excludes games from other companies`() {
-            val result = populatedGameService.getGamesByCompany(2)
-
-            assertEquals(1, result.size)
-            assertTrue(result.contains(game2))
-            assertFalse(result.contains(game1))
-            assertFalse(result.contains(game3))
-            assertFalse(result.contains(game4))
-        }
     }
 
     @Nested
@@ -319,7 +275,6 @@ class GameServiceTest {
             assertTrue(populatedGameService.getGames().any { it.id == 2 })
             assertTrue(populatedGameService.getGames().any { it.id == 3 })
         }
-
     }
 
     @Nested
@@ -327,25 +282,25 @@ class GameServiceTest {
 
         @Test
         fun `updating an existing game returns true`() {
-            val updated = Game(1, "Updated Name", "Updated Genre", 59.99, 12000.0, 999, 7)
+            val updated = Game(1, "Updated Name", "Updated Genre", 59.99, 12000.0, 999)
             assertTrue(populatedGameService.updateGame(1, updated))
         }
 
         @Test
         fun `updating a non-existent game returns false`() {
-            val updated = Game(999, "Updated Name", "Updated Genre", 59.99, 12000.0, 999, 7)
+            val updated = Game(999, "Updated Name", "Updated Genre", 59.99, 12000.0, 999)
             assertFalse(populatedGameService.updateGame(999, updated))
         }
 
         @Test
         fun `updating in an empty service returns false`() {
-            val updated = Game(1, "Updated Name", "Updated Genre", 59.99, 12000.0, 999, 7)
+            val updated = Game(1, "Updated Name", "Updated Genre", 59.99, 12000.0, 999)
             assertFalse(emptyGameService.updateGame(1, updated))
         }
 
         @Test
         fun `updating a game changes its stored values`() {
-            val updated = Game(1, "Updated Name", "Updated Genre", 59.99, 12000.0, 999, 7)
+            val updated = Game(1, "Updated Name", "Updated Genre", 59.99, 12000.0, 999)
 
             populatedGameService.updateGame(1, updated)
 
@@ -356,14 +311,13 @@ class GameServiceTest {
             assertEquals(59.99, retrieved?.price)
             assertEquals(12000.0, retrieved?.productionCost)
             assertEquals(999, retrieved?.copiesSold)
-            assertEquals(7, retrieved?.companyId)
         }
 
         @Test
         fun `updating a game does not change the number of games`() {
             val sizeBefore = populatedGameService.getGames().size
 
-            val updated = Game(1, "Updated Name", "Updated Genre", 59.99, 12000.0, 999, 7)
+            val updated = Game(1, "Updated Name", "Updated Genre", 59.99, 12000.0, 999)
             populatedGameService.updateGame(1, updated)
 
             assertEquals(sizeBefore, populatedGameService.getGames().size)
@@ -371,14 +325,13 @@ class GameServiceTest {
 
         @Test
         fun `updating an existing game preserves its id`() {
-            val updated = Game(99, "Updated Name", "Updated Genre", 59.99, 12000.0, 999, 7)
+            val updated = Game(99, "Updated Name", "Updated Genre", 59.99, 12000.0, 999)
 
             populatedGameService.updateGame(1, updated)
 
             assertNotNull(populatedGameService.findGameById(1))
             assertNull(populatedGameService.findGameById(99))
         }
-
     }
 
     @Nested
@@ -397,25 +350,13 @@ class GameServiceTest {
         @Test
         fun `numberOfGamesByGenre counts matching games`() {
             assertEquals(1, populatedGameService.numberOfGamesByGenre("Action"))
-            populatedGameService.addGame(Game(0, "Test6", "Action", 15.0, 3000.0, 50, 1))
+            populatedGameService.addGame(Game(0, "Test6", "Action", 15.0, 3000.0, 50))
             assertEquals(2, populatedGameService.numberOfGamesByGenre("Action"))
         }
 
         @Test
         fun `numberOfGamesByGenre returns 0 when no game matches`() {
             assertEquals(0, populatedGameService.numberOfGamesByGenre("Horror"))
-        }
-
-        @Test
-        fun `numberOfGamesByCompany counts matching games`() {
-            assertEquals(1, populatedGameService.numberOfGamesByCompany(1))
-            populatedGameService.addGame(Game(0, "Test6", "Action", 15.0, 3000.0, 50, 1))
-            assertEquals(2, populatedGameService.numberOfGamesByCompany(1))
-        }
-
-        @Test
-        fun `numberOfGamesByCompany returns 0 when no game matches`() {
-            assertEquals(0, populatedGameService.numberOfGamesByCompany(99))
         }
 
         @Test
@@ -439,10 +380,10 @@ class GameServiceTest {
 
         @Test
         fun `saving and loading an empty collection in XML doesn't crash app`() {
-            val storingGames = GameService(XMLSerializer(File("games.xml")))
+            val storingGames = GameService(XMLSerializer(File("test-games.xml")))
             storingGames.store()
 
-            val loadedGames = GameService(XMLSerializer(File("games.xml")))
+            val loadedGames = GameService(XMLSerializer(File("test-games.xml")))
             loadedGames.load()
 
             assertEquals(0, storingGames.numberOfGames())
@@ -452,13 +393,13 @@ class GameServiceTest {
 
         @Test
         fun `saving games to XML and then loading them doesn't lose data`() {
-            val storingGames = GameService(XMLSerializer(File("games.xml")))
+            val storingGames = GameService(XMLSerializer(File("test-games.xml")))
             storingGames.addGame(game1)
             storingGames.addGame(game2)
             storingGames.addGame(game3)
             storingGames.store()
 
-            val loadedGames = GameService(XMLSerializer(File("games.xml")))
+            val loadedGames = GameService(XMLSerializer(File("test-games.xml")))
             loadedGames.load()
 
             assertEquals(3, storingGames.numberOfGames())
@@ -471,10 +412,10 @@ class GameServiceTest {
 
         @Test
         fun `saving and loading an empty collection in JSON doesn't crash app`() {
-            val storingGames = GameService(JSONSerializer(File("games.json")))
+            val storingGames = GameService(JSONSerializer(File("test-games.json")))
             storingGames.store()
 
-            val loadedGames = GameService(JSONSerializer(File("games.json")))
+            val loadedGames = GameService(JSONSerializer(File("test-games.json")))
             loadedGames.load()
 
             assertEquals(0, storingGames.numberOfGames())
@@ -484,13 +425,13 @@ class GameServiceTest {
 
         @Test
         fun `saving games to JSON and then loading them doesn't lose data`() {
-            val storingGames = GameService(JSONSerializer(File("games.json")))
+            val storingGames = GameService(JSONSerializer(File("test-games.json")))
             storingGames.addGame(game1)
             storingGames.addGame(game2)
             storingGames.addGame(game3)
             storingGames.store()
 
-            val loadedGames = GameService(JSONSerializer(File("games.json")))
+            val loadedGames = GameService(JSONSerializer(File("test-games.json")))
             loadedGames.load()
 
             assertEquals(3, storingGames.numberOfGames())
@@ -500,59 +441,59 @@ class GameServiceTest {
             assertEquals(storingGames.findGameById(1), loadedGames.findGameById(1))
             assertEquals(storingGames.findGameById(2), loadedGames.findGameById(2))
         }
-    }
 
-    @Test
-    fun `new games get unique ids after loading from XML`() {
-        val storingGames = GameService(XMLSerializer(File("games.xml")))
-        storingGames.addGame(Game(0, "A", "Action", 10.0, 1000.0, 10, 1))
-        storingGames.addGame(Game(0, "B", "Puzzle", 20.0, 2000.0, 20, 2))
-        storingGames.addGame(Game(0, "C", "Racing", 30.0, 3000.0, 30, 3))
-        storingGames.store()
+        @Test
+        fun `new games get unique ids after loading from XML`() {
+            val storingGames = GameService(XMLSerializer(File("test-games.xml")))
+            storingGames.addGame(Game(0, "A", "Action", 10.0, 1000.0, 10))
+            storingGames.addGame(Game(0, "B", "Puzzle", 20.0, 2000.0, 20))
+            storingGames.addGame(Game(0, "C", "Racing", 30.0, 3000.0, 30))
+            storingGames.store()
 
-        val loadedGames = GameService(XMLSerializer(File("games.xml")))
-        loadedGames.load()
-        loadedGames.addGame(Game(0, "D", "Platformer", 40.0, 4000.0, 40, 4))
+            val loadedGames = GameService(XMLSerializer(File("test-games.xml")))
+            loadedGames.load()
+            loadedGames.addGame(Game(0, "D", "Platformer", 40.0, 4000.0, 40))
 
-        assertEquals(4, loadedGames.numberOfGames())
-        assertEquals(4, loadedGames.getGames().map { it.id }.distinct().size)
-        assertNotNull(loadedGames.findGameById(3))
-    }
+            assertEquals(4, loadedGames.numberOfGames())
+            assertEquals(4, loadedGames.getGames().map { it.id }.distinct().size)
+            assertNotNull(loadedGames.findGameById(3))
+        }
 
-    @Test
-    fun `new games get unique ids after loading from JSON`() {
-        val storingGames = GameService(JSONSerializer(File("games.json")))
-        storingGames.addGame(Game(0, "A", "Action", 10.0, 1000.0, 10, 1))
-        storingGames.addGame(Game(0, "B", "Puzzle", 20.0, 2000.0, 20, 2))
-        storingGames.addGame(Game(0, "C", "Racing", 30.0, 3000.0, 30, 3))
-        storingGames.store()
+        @Test
+        fun `new games get unique ids after loading from JSON`() {
+            val storingGames = GameService(JSONSerializer(File("test-games.json")))
+            storingGames.addGame(Game(0, "A", "Action", 10.0, 1000.0, 10))
+            storingGames.addGame(Game(0, "B", "Puzzle", 20.0, 2000.0, 20))
+            storingGames.addGame(Game(0, "C", "Racing", 30.0, 3000.0, 30))
+            storingGames.store()
 
-        val loadedGames = GameService(JSONSerializer(File("games.json")))
-        loadedGames.load()
-        loadedGames.addGame(Game(0, "D", "Platformer", 40.0, 4000.0, 40, 4))
+            val loadedGames = GameService(JSONSerializer(File("test-games.json")))
+            loadedGames.load()
+            loadedGames.addGame(Game(0, "D", "Platformer", 40.0, 4000.0, 40))
 
-        assertEquals(4, loadedGames.numberOfGames())
-        assertEquals(4, loadedGames.getGames().map { it.id }.distinct().size)
-        assertNotNull(loadedGames.findGameById(3))
-    }
+            assertEquals(4, loadedGames.numberOfGames())
+            assertEquals(4, loadedGames.getGames().map { it.id }.distinct().size)
+            assertNotNull(loadedGames.findGameById(3))
+        }
 
-    @Test
-    fun `loading into a populated service replaces its games and keeps ids unique`() {
-        val storingGames = GameService(XMLSerializer(File("games.xml")))
-        storingGames.addGame(Game(0, "A", "Action", 10.0, 1000.0, 10, 1))
-        storingGames.addGame(Game(0, "B", "Puzzle", 20.0, 2000.0, 20, 2))
-        storingGames.addGame(Game(0, "C", "Racing", 30.0, 3000.0, 30, 3))
-        storingGames.store()
+        @Test
+        fun `loading into a populated service replaces its games and keeps ids unique`() {
+            val storingGames = GameService(JSONSerializer(File("test-games.json")))
+            storingGames.addGame(Game(0, "A", "Action", 10.0, 1000.0, 10))
+            storingGames.addGame(Game(0, "B", "Puzzle", 20.0, 2000.0, 20))
+            storingGames.addGame(Game(0, "C", "Racing", 30.0, 3000.0, 30))
+            storingGames.store()
 
-        val target = GameService(XMLSerializer(File("games.xml")))
-        target.addGame(Game(0, "Existing", "Strategy", 50.0, 9000.0, 500, 5))
-        target.load()
+            val target = GameService(JSONSerializer(File("test-games.json")))
+            target.addGame(Game(0, "Existing", "Strategy", 50.0, 9000.0, 500))
+            target.load()
 
-        assertEquals(3, target.numberOfGames())
-        assertTrue(target.getGames().none { it.name == "Existing" })
+            assertEquals(3, target.numberOfGames())
+            assertTrue(target.getGames().none { it.name == "Existing" })
 
-        target.addGame(Game(0, "D", "Platformer", 40.0, 4000.0, 40, 4))
-        assertEquals(4, target.getGames().map { it.id }.distinct().size)
+            target.addGame(Game(0, "D", "Platformer", 40.0, 4000.0, 40))
+            assertEquals(4, target.getGames().map { it.id }.distinct().size)
+        }
     }
 
     @Nested
@@ -593,7 +534,7 @@ class GameServiceTest {
 
         @Test
         fun `searchGamesByContent matches on name or genre`() {
-            populatedGameService.addGame(Game(0, "Racing Legends", "Sports", 15.0, 3000.0, 50, 6))
+            populatedGameService.addGame(Game(0, "Racing Legends", "Sports", 15.0, 3000.0, 50))
 
             val result = populatedGameService.searchGamesByContent("Racing")
 
@@ -613,5 +554,4 @@ class GameServiceTest {
             assertTrue(result.isEmpty())
         }
     }
-
 }

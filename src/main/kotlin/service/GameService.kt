@@ -49,8 +49,6 @@ class GameService(serializerType: Serializer) {
 
     fun numberOfGamesByGenre(genre: String) = games.count { game: Game -> game.genre == genre }
 
-    fun numberOfGamesByCompany(companyId: Int) = games.count { game: Game -> game.companyId == companyId }
-
     fun numberOfGamesSoldOver(copies: Int) = games.count { game: Game -> game.copiesSold > copies }
 
     fun getGamesSoldUnder(copies: Int): List<Game> =
@@ -62,9 +60,6 @@ class GameService(serializerType: Serializer) {
     fun getGamesByGenre(genre: String): List<Game> =
         games.filter { it.genre.equals(genre, ignoreCase = true) }
 
-    fun getGamesByCompany(companyId: Int): List<Game> =
-        games.filter { it.companyId == companyId }
-
     fun load() {
         val array = serializer.read(Array<Game>::class.java)
         games = array.toCollection(ArrayList())
@@ -75,4 +70,6 @@ class GameService(serializerType: Serializer) {
         serializer.write(games)
     }
 
+    fun findGamesByName(name: String): List<Game> =
+        games.filter { it.name.equals(name.trim(), ignoreCase = true) }
 }

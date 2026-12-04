@@ -14,10 +14,11 @@ import utils.validGenres
 import java.io.File
 import model.Company
 import service.CompanyService
+import service.GameCompanyService
 
-//val gameService = GameService(XMLSerializer(File("games.xml")))
 val gameService = GameService(JSONSerializer(File("games.json")))
-val companyService = CompanyService()
+val companyService = CompanyService(JSONSerializer(File("companies.json")))
+val gameCompanyService = GameCompanyService(JSONSerializer(File("game-companies.json")))
 private val logger = KotlinLogging.logger {}
 
 fun main() {
@@ -35,8 +36,8 @@ fun mainMenu(): Int {
          > |   2) List games                |
          > |   3) Update a game             |
          > |   4) Delete a game             |
-         > |   5) Save games                |
-         > |   6) Load games                |
+         > |   5) Save all data             |
+         > |   6) Load all data             |
          > |   7) Search games              |
          > ----------------------------------
          > | COMPANY MENU                   |
@@ -44,6 +45,8 @@ fun mainMenu(): Int {
          > |   9) List companies            |
          > |   10) Search companies         |
          > |   11) Company report           |
+         > |   12) Add game to a company    |
+         > |   13) View company games       |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -67,6 +70,8 @@ fun runMenu() {
             9 -> listCompanies()
             10 -> searchCompanies()
             11 -> companyReport()
+            12 -> addGameToCompany()
+            13 -> viewCompanyGames()
             0 -> {
                 println("Goodbye!")
                 logger.info { "Games App Exiting" }
@@ -83,13 +88,12 @@ fun addGame() {
     val price = readNonNegativeDouble("Price: ")
     val productionCost = readNonNegativeDouble("Production Cost: ")
     val copiesSold = readNonNegativeInt("Copies Sold: ")
-    val companyId = readNonNegativeInt("Company ID: ")
     val rating = readValidRating("Rating (0-10): ")
     val ageRating = readValidAgeRating("Age rating (E/T/M): ")
     val releaseYear = readValidYear("Release year: ")
 
     gameService.addGame(
-        Game(0, name, genre, price, productionCost, copiesSold, companyId, rating, ageRating, releaseYear)
+        Game(0, name, genre, price, productionCost, copiesSold, rating, ageRating, releaseYear)
     )
 
     println("Game added")
@@ -104,7 +108,6 @@ fun listMenu(): Int {
          > |   2) List games sold over      |
          > |   3) List games sold under     |
          > |   4) List games by genre       |
-         > |   5) List games by company     |
          > ----------------------------------
          > |   0) Back                      |
          > ----------------------------------
@@ -127,10 +130,6 @@ fun listGames() {
             val genre = readNextLine("Genre: ")
             printGames("Games in genre $genre", gameService.getGamesByGenre(genre))
         }
-        5 -> {
-            val companyId = readNextInt("Company ID: ")
-            printGames("Games from company $companyId", gameService.getGamesByCompany(companyId))
-        }
         0 -> println("Returning to main menu")
         else -> println("Invalid Option")
     }
@@ -152,12 +151,11 @@ fun updateGame() {
     val price = readNonNegativeDouble("Price: ")
     val productionCost = readNonNegativeDouble("Production Cost: ")
     val copiesSold = readNonNegativeInt("Copies Sold: ")
-    val companyId = readNonNegativeInt("Company ID: ")
     val rating = readValidRating("Rating (0-10): ")
     val ageRating = readValidAgeRating("Age rating (E/T/M): ")
     val releaseYear = readValidYear("Release year: ")
 
-    val updated = Game(id, name, genre, price, productionCost, copiesSold, companyId, rating, ageRating, releaseYear)
+    val updated = Game(id, name, genre, price, productionCost, copiesSold, rating, ageRating, releaseYear)
 
     if (gameService.updateGame(id, updated)) {
         println("Updated")
@@ -211,7 +209,9 @@ fun listCompanies() {
 fun save() {
     try {
         gameService.store()
-        println("Games saved")
+        companyService.store()
+        gameCompanyService.store()
+        println("Games, companies and links saved")
     } catch (e: Exception) {
         System.err.println("Error writing to file: $e")
     }
@@ -220,7 +220,9 @@ fun save() {
 fun load() {
     try {
         gameService.load()
-        println("Games loaded")
+        companyService.load()
+        gameCompanyService.load()
+        println("Games, companies and links loaded")
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
     }
@@ -254,4 +256,57 @@ fun companyReport() {
     println("Highest Margin:    ${highest.name} (${highest.expectedMargin}%)")
     println("Lowest Margin:     ${lowest.name} (${lowest.expectedMargin}%)")
     println("-------------------------------------")
+}
+
+fun addGameToCompany() {
+    val companyName = readNextLine("Company name: ")
+    val company = companyService.findCompanyByName(companyName)
+    if (company == null) {
+        println("Company not found")
+        return
+    }
+
+    val gameName = readNextLine("Game name: ")
+    val matches = gameService.findGamesByName(gameName)
+
+    val game = when {
+        matches.isEmpty() -> {
+            println("Game not found")
+            return
+        }
+        matches.size == 1 -> matches[0]
+        else -> {
+            println("More than one game has that name:")
+            matches.forEach { println(it) }
+            val id = readNextInt("Enter the ID of the game: ")
+            matches.find { it.id == id } ?: run {
+                println("Not one of the listed games")
+                return
+            }
+        }
+    }
+
+    if (gameCompanyService.addGameToCompany(game.id, company.id)) {
+        println("${game.name} added to ${company.name}")
+    } else {
+        println("${game.name} is already part of ${company.name}")
+    }
+}
+
+fun viewCompanyGames() {
+    val companyName = readNextLine("Company name: ")
+    val company = companyService.findCompanyByName(companyName)
+    if (company == null) {
+        println("Company not found")
+        return
+    }
+
+    val games = gameCompanyService.getGameIdsForCompany(company.id)
+        .mapNotNull { gameService.findGameById(it) }
+
+    if (games.isEmpty()) {
+        println("${company.name} has no games")
+    } else {
+        printGames("Games for ${company.name}", games)
+    }
 }
