@@ -4,6 +4,7 @@ import model.Company
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.Nested
 
 class CompanyServiceTest {
 
@@ -48,5 +49,78 @@ class CompanyServiceTest {
     @Test
     fun `findCompanyById returns null when the id does not exist`() {
         assertNull(populatedCompanyService.findCompanyById(99))
+    }
+
+    @Nested
+    inner class SearchMethods {
+
+        @Test
+        fun `searchCompaniesByName finds a company by name`() {
+            val result = populatedCompanyService.searchCompaniesByName("Nintendo")
+
+            assertEquals(1, result.size)
+            assertEquals("Nintendo", result[0].name)
+        }
+
+        @Test
+        fun `searchCompaniesByName ignores case`() {
+            val result = populatedCompanyService.searchCompaniesByName("nintendo")
+
+            assertEquals(1, result.size)
+        }
+
+        @Test
+        fun `searchCompaniesByName finds partial matches`() {
+            val result = populatedCompanyService.searchCompaniesByName("super")
+
+            assertEquals(1, result.size)
+            assertEquals("Supergiant", result[0].name)
+        }
+
+        @Test
+        fun `searchCompaniesByName returns empty list when nothing matches`() {
+            assertTrue(populatedCompanyService.searchCompaniesByName("Sega").isEmpty())
+        }
+
+        @Test
+        fun `searchCompaniesByName returns empty list for an empty service`() {
+            assertTrue(emptyCompanyService.searchCompaniesByName("Nintendo").isEmpty())
+        }
+    }
+
+    @Nested
+    inner class ReportMethods {
+
+        @Test
+        fun `numberOfCompanies counts the companies`() {
+            assertEquals(3, populatedCompanyService.numberOfCompanies())
+            assertEquals(0, emptyCompanyService.numberOfCompanies())
+        }
+
+        @Test
+        fun `averageExpectedMargin calculates the average`() {
+            assertEquals(65.0 / 3, populatedCompanyService.averageExpectedMargin(), 0.0001)
+        }
+
+        @Test
+        fun `averageExpectedMargin returns zero for an empty service`() {
+            assertEquals(0.0, emptyCompanyService.averageExpectedMargin(), 0.0001)
+        }
+
+        @Test
+        fun `companyWithHighestMargin returns the company with the highest margin`() {
+            assertEquals("Nintendo", populatedCompanyService.companyWithHighestMargin()?.name)
+        }
+
+        @Test
+        fun `companyWithLowestMargin returns the company with the lowest margin`() {
+            assertEquals("Maddy Makes Games", populatedCompanyService.companyWithLowestMargin()?.name)
+        }
+
+        @Test
+        fun `highest and lowest margin return null for an empty service`() {
+            assertNull(emptyCompanyService.companyWithHighestMargin())
+            assertNull(emptyCompanyService.companyWithLowestMargin())
+        }
     }
 }

@@ -42,6 +42,8 @@ fun mainMenu(): Int {
          > | COMPANY MENU                   |
          > |   8) Add a company             |
          > |   9) List companies            |
+         > |   10) Search companies         |
+         > |   11) Company report           |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -63,6 +65,8 @@ fun runMenu() {
             7 -> searchGames()
             8 -> addCompany()
             9 -> listCompanies()
+            10 -> searchCompanies()
+            11 -> companyReport()
             0 -> {
                 println("Goodbye!")
                 logger.info { "Games App Exiting" }
@@ -220,4 +224,34 @@ fun load() {
     } catch (e: Exception) {
         System.err.println("Error reading from file: $e")
     }
+}
+
+fun searchCompanies() {
+    val searchText = readNextLine("Search text: ")
+    val results = companyService.searchCompaniesByName(searchText)
+
+    if (results.isEmpty()) {
+        println("No companies found")
+    } else {
+        results.forEach { println(it) }
+    }
+}
+
+fun companyReport() {
+    val highest = companyService.companyWithHighestMargin()
+    val lowest = companyService.companyWithLowestMargin()
+
+    if (highest == null || lowest == null) {
+        println("No companies found")
+        return
+    }
+
+    println("-------------------------------------")
+    println("COMPANY REPORT")
+    println("-------------------------------------")
+    println("Total Companies:   ${companyService.numberOfCompanies()}")
+    println("Average Margin:    ${"%.1f".format(companyService.averageExpectedMargin())}%")
+    println("Highest Margin:    ${highest.name} (${highest.expectedMargin}%)")
+    println("Lowest Margin:     ${lowest.name} (${lowest.expectedMargin}%)")
+    println("-------------------------------------")
 }
