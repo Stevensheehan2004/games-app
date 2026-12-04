@@ -172,4 +172,41 @@ class GameCompanyServiceTest {
         assertEquals(listOf(0), loaded.getGameIdsForCompany(2))
         assertFalse(loaded.addGameToCompany(0, 1))
     }
+
+    @Test
+    fun `removeLinksForGame removes every link for that game`() {
+        gameCompanyService.addGameToCompany(1, 3)
+        gameCompanyService.addGameToCompany(1, 4)
+
+        gameCompanyService.removeLinksForGame(1)
+
+        assertTrue(gameCompanyService.getGameCompanies().isEmpty())
+    }
+
+    @Test
+    fun `removeLinksForGame returns how many links were removed`() {
+        gameCompanyService.addGameToCompany(1, 3)
+        gameCompanyService.addGameToCompany(1, 4)
+
+        assertEquals(2, gameCompanyService.removeLinksForGame(1))
+    }
+
+    @Test
+    fun `removeLinksForGame keeps links for other games`() {
+        gameCompanyService.addGameToCompany(1, 3)
+        gameCompanyService.addGameToCompany(2, 3)
+
+        gameCompanyService.removeLinksForGame(1)
+
+        assertEquals(1, gameCompanyService.getGameCompanies().size)
+        assertTrue(gameCompanyService.getGameCompanies().contains(GameCompany(2, 3)))
+    }
+
+    @Test
+    fun `removeLinksForGame returns 0 when the game has no links`() {
+        gameCompanyService.addGameToCompany(1, 3)
+
+        assertEquals(0, gameCompanyService.removeLinksForGame(9))
+        assertEquals(1, gameCompanyService.getGameCompanies().size)
+    }
 }

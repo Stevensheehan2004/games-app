@@ -592,5 +592,27 @@ class GameServiceTest {
 
             assertEquals(0.0, emptyGameService.getNetProfit(breakEven), 0.001)
         }
+
+        @Test
+        fun `getTotalRevenue adds up the revenue of every game`() {
+            val gta = Game(0, "GTA", "Action", 70.0, 40000000.0, 90000)
+            val hit = Game(0, "Hit", "Action", 50.0, 1000000.0, 100000)
+
+            assertEquals(11300000.0, emptyGameService.getTotalRevenue(listOf(gta, hit)), 0.001)
+        }
+
+        @Test
+        fun `getTotalNetProfit adds up the net profit of every game`() {
+            val gta = Game(0, "GTA", "Action", 70.0, 40000000.0, 90000)
+            val hit = Game(0, "Hit", "Action", 50.0, 1000000.0, 100000)
+
+            assertEquals(-29700000.0, emptyGameService.getTotalNetProfit(listOf(gta, hit)), 0.001)
+        }
+
+        @Test
+        fun `totals are zero for an empty list`() {
+            assertEquals(0.0, emptyGameService.getTotalRevenue(emptyList()), 0.001)
+            assertEquals(0.0, emptyGameService.getTotalNetProfit(emptyList()), 0.001)
+        }
     }
 }

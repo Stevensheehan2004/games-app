@@ -50,6 +50,7 @@ fun mainMenu(): Int {
          > ----------------------------------
          > | FINANCIAL MENU                 |
          > |   14) Game profit report       |
+         > |   15) Company profit report    |
          > ----------------------------------
          > |   0) Exit                      |
          > ----------------------------------
@@ -76,6 +77,7 @@ fun runMenu() {
             12 -> addGameToCompany()
             13 -> viewCompanyGames()
             14 -> gameProfitReport()
+            15 -> companyProfitReport()
             0 -> {
                 println("Goodbye!")
                 logger.info { "Games App Exiting" }
@@ -172,7 +174,13 @@ fun deleteGame() {
     val id = readNextInt("Enter ID to delete: ")
 
     if (gameService.deleteGame(id)) {
-        println("Deleted")
+        val removed = gameCompanyService.removeLinksForGame(id)
+        if (removed == 0) {
+            println("Deleted")
+        } else {
+            val word = if (removed == 1) "company" else "companies"
+            println("Deleted (removed from $removed $word)")
+        }
     } else {
         println("Not found")
     }
@@ -346,5 +354,44 @@ fun gameProfitReport() {
     println("Production Cost:   EUR ${"%,.2f".format(game.productionCost)}")
     println("-------------------------------------")
     println("Net Profit:        EUR ${"%,.2f".format(gameService.getNetProfit(game))}")
+    println("-------------------------------------")
+}
+
+fun formatMoney(amount: Double): String = "EUR ${"%,.2f".format(amount)}"
+
+fun companyProfitReport() {
+    val companyName = readNextLine("Company name: ")
+    val company = companyService.findCompanyByName(companyName)
+    if (company == null) {
+        println("Company not found")
+        return
+    }
+
+    val games = gameCompanyService.getGameIdsForCompany(company.id)
+        .mapNotNull { gameService.findGameById(it) }
+
+    if (games.isEmpty()) {
+        println("${company.name} has no games")
+        return
+    }
+
+    println("-------------------------------------")
+    println("COMPANY PROFIT REPORT")
+    println("-------------------------------------")
+    println("%-19s%s".format("Company:", company.name))
+    println("%-19s%d".format("Games:", games.size))
+    println("-------------------------------------")
+    games.forEach {
+        println(it.name)
+        println("%-19s%s".format("  Revenue:", formatMoney(gameService.getRevenue(it))))
+        println("%-19s%s".format("  Production Cost:", formatMoney(it.productionCost)))
+        println("%-19s%s".format("  Net Profit:", formatMoney(gameService.getNetProfit(it))))
+        println()
+    }
+    println("-------------------------------------")
+    println("%-19s%s".format("Total Revenue:", formatMoney(gameService.getTotalRevenue(games))))
+    println("%-19s%s".format("Total Cost:", formatMoney(games.sumOf { it.productionCost })))
+    println("-------------------------------------")
+    println("%-19s%s".format("Total Net Profit:", formatMoney(gameService.getTotalNetProfit(games))))
     println("-------------------------------------")
 }

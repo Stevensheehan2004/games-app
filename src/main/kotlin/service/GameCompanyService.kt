@@ -25,4 +25,10 @@ class GameCompanyService(private val serializer: Serializer) {
     fun store() {
         serializer.write(gameCompanies)
     }
+
+    fun removeLinksForGame(gameId: Int): Int {
+        val before = gameCompanies.size
+        gameCompanies.removeAll { it.gameId == gameId }
+        return before - gameCompanies.size
+    }
 }

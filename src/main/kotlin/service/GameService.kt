@@ -76,5 +76,9 @@ class GameService(serializerType: Serializer) {
     fun getRevenue(game: Game): Double = game.price * game.copiesSold
 
     fun getNetProfit(game: Game): Double = getRevenue(game) - game.productionCost
+
+    fun getTotalRevenue(games: List<Game>): Double = games.sumOf { getRevenue(it) }
+
+    fun getTotalNetProfit(games: List<Game>): Double = games.sumOf { getNetProfit(it) }
 }
 
