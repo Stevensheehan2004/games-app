@@ -48,7 +48,7 @@ fun runMenu() {
             5 -> save()
             6 -> load()
             0 -> {
-                println("Exiting App")
+                println("Goodbye!")
                 logger.info { "Games App Exiting" }
             }
 
