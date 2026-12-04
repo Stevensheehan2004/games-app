@@ -23,6 +23,12 @@ class GameService(serializerType: Serializer) {
         return games.find { it.id == id }
     }
 
+    fun searchGamesByContent(searchString: String): List<Game> =
+        games.filter {
+            it.name.contains(searchString, ignoreCase = true) ||
+                    it.genre.contains(searchString, ignoreCase = true)
+        }
+
     fun deleteGame(id: Int): Boolean {
         return games.removeIf { it.id == id }
     }
@@ -41,46 +47,23 @@ class GameService(serializerType: Serializer) {
         return games.size
     }
 
-    fun numberOfGamesByGenre(genre: String): Int {
-        return games.stream()
-            .filter { game: Game -> game.genre == genre }
-            .count()
-            .toInt()
-    }
+    fun numberOfGamesByGenre(genre: String) = games.count { game: Game -> game.genre == genre }
 
-    fun numberOfGamesByCompany(companyId: Int): Int {
-        return games.stream()
-            .filter { game: Game -> game.companyId == companyId }
-            .count()
-            .toInt()
-    }
+    fun numberOfGamesByCompany(companyId: Int) = games.count { game: Game -> game.companyId == companyId }
 
-    fun numberOfGamesSoldOver(copies: Int): Int {
-        return games.stream()
-            .filter { game: Game -> game.copiesSold > copies }
-            .count()
-            .toInt()
-    }
-
-    fun getGamesSoldOver(copies: Int): List<Game> =
-        games.stream()
-            .filter { it.copiesSold > copies }
-            .toList()
-
-    fun getGamesByGenre(genre: String): List<Game> =
-        games.stream()
-            .filter { it.genre.equals(genre, ignoreCase = true) }
-            .toList()
+    fun numberOfGamesSoldOver(copies: Int) = games.count { game: Game -> game.copiesSold > copies }
 
     fun getGamesSoldUnder(copies: Int): List<Game> =
-        games.stream()
-            .filter { it.copiesSold < copies }
-            .toList()
+        games.filter { it.copiesSold < copies }
+
+    fun getGamesSoldOver(copies: Int): List<Game> =
+        games.filter { it.copiesSold > copies }
+
+    fun getGamesByGenre(genre: String): List<Game> =
+        games.filter { it.genre.equals(genre, ignoreCase = true) }
 
     fun getGamesByCompany(companyId: Int): List<Game> =
-        games.stream()
-            .filter { it.companyId == companyId }
-            .toList()
+        games.filter { it.companyId == companyId }
 
     fun load() {
         val array = serializer.read(Array<Game>::class.java)
