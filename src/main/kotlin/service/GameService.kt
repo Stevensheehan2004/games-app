@@ -62,53 +62,25 @@ class GameService(serializerType: Serializer) {
             .toInt()
     }
 
-    fun getGamesSoldOver(copies: Int): List<Game> {
-        val result = ArrayList<Game>()
+    fun getGamesSoldOver(copies: Int): List<Game> =
+        games.stream()
+            .filter { it.copiesSold > copies }
+            .toList()
 
-        for (game in games) {
-            if (game.copiesSold > copies) {
-                result.add(game)
-            }
-        }
+    fun getGamesByGenre(genre: String): List<Game> =
+        games.stream()
+            .filter { it.genre.equals(genre, ignoreCase = true) }
+            .toList()
 
-        return result
-    }
+    fun getGamesSoldUnder(copies: Int): List<Game> =
+        games.stream()
+            .filter { it.copiesSold < copies }
+            .toList()
 
-    fun getGamesByGenre(genre: String): List<Game> {
-        val result = ArrayList<Game>()
-
-        for (game in games) {
-            if (game.genre.equals(genre, ignoreCase = true)) {
-                result.add(game)
-            }
-        }
-
-        return result
-    }
-
-    fun getGamesSoldUnder(copies: Int): List<Game> {
-        val result = ArrayList<Game>()
-
-        for (game in games) {
-            if (game.copiesSold < copies) {
-                result.add(game)
-            }
-        }
-
-        return result
-    }
-
-    fun getGamesByCompany(companyId: Int): List<Game> {
-        val result = ArrayList<Game>()
-
-        for (game in games) {
-            if (game.companyId == companyId) {
-                result.add(game)
-            }
-        }
-
-        return result
-    }
+    fun getGamesByCompany(companyId: Int): List<Game> =
+        games.stream()
+            .filter { it.companyId == companyId }
+            .toList()
 
     fun load() {
         val array = serializer.read(Array<Game>::class.java)
