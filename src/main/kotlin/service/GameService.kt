@@ -42,39 +42,24 @@ class GameService(serializerType: Serializer) {
     }
 
     fun numberOfGamesByGenre(genre: String): Int {
-        var count = 0
-
-        for (game in games) {
-            if (game.genre == genre) {
-                count++
-            }
-        }
-
-        return count
+        return games.stream()
+            .filter { game: Game -> game.genre == genre }
+            .count()
+            .toInt()
     }
 
     fun numberOfGamesByCompany(companyId: Int): Int {
-        var count = 0
-
-        for (game in games) {
-            if (game.companyId == companyId) {
-                count++
-            }
-        }
-
-        return count
+        return games.stream()
+            .filter { game: Game -> game.companyId == companyId }
+            .count()
+            .toInt()
     }
 
     fun numberOfGamesSoldOver(copies: Int): Int {
-        var count = 0
-
-        for (game in games) {
-            if (game.copiesSold > copies) {
-                count++
-            }
-        }
-
-        return count
+        return games.stream()
+            .filter { game: Game -> game.copiesSold > copies }
+            .count()
+            .toInt()
     }
 
     fun getGamesSoldOver(copies: Int): List<Game> {
