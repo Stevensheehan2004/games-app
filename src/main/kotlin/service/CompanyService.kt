@@ -33,5 +33,8 @@ class CompanyService {
 
     fun companyWithLowestMargin(): Company? =
         companies.minByOrNull { it.expectedMargin }
+
+    fun findCompanyByName(name: String): Company? =
+        companies.find { it.name.equals(name.trim(), ignoreCase = true) }
 }
 
